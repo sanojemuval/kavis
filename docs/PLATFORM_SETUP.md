@@ -1,58 +1,44 @@
-# Recommended KAVIS deployment workflow
+# KAVIS platform setup
 
-## Recommended roles for the tools
+## Production architecture
 
-- **GitHub:** private source repository, change history, pull requests, code review, and automated checks.
-- **Firebase Hosting:** static React/Vite frontend hosting, after the frontend is decoupled from the current local Node API.
-- **Supabase:** PostgreSQL database, administrator authentication, image storage, row-level security, and server-side/Edge Functions for contact form processing.
+- **Vercel:** static React/Vite frontend.
+- **Supabase:** PostgreSQL, Auth, Storage, RLS, and the `submit-contact` Edge Function.
+- **GitHub:** private source repository, CI, code review, and release history.
 
-Firebase Authentication and Supabase Auth should not both be introduced for the same administrator login. In this design, Supabase Auth is the identity provider; Firebase is used only for frontend hosting. If a different provider is chosen, keep one source of truth for auth and data.
+The frontend no longer depends on `/api/admin/*` or `/api/content` for its production data path. Vercel's `/admin` rewrite serves the React application; Supabase handles identity and CMS persistence.
 
-## Migration sequence
+## Setup
 
-1. Create a private GitHub repository; keep `.env` and `data/` out of commits.
-2. Push the reviewed source and enable branch protection for `main` (require pull requests and passing checks).
-3. Let GitHub Actions run the dependency audit and production build on every pull request.
-4. Create a Supabase project and apply the migration under `supabase/migrations/` in a test project first.
-5. Configure Supabase Auth for administrators; require MFA for administrator accounts where supported.
-6. Create the public image bucket and set bucket policies so only approved public assets are readable and only admins can upload/update/delete.
-7. Replace the local JSON CMS API with Supabase queries and server-side/Edge Functions. Contact messages must be inserted through a function with rate limiting and spam protection; never expose the service-role key to the browser.
-8. Test RLS policies using anonymous, authenticated non-admin, and administrator test accounts.
-9. Configure Firebase Hosting only after `/api` calls are moved to Supabase or another deployed backend. The current local Node API will not run on Firebase Hosting by itself.
-10. Deploy to a staging domain, verify all pages/forms/admin flows, then publish to production with rollback and backup procedures.
+Follow the detailed, ordered steps in [SUPABASE_MIGRATION.md](SUPABASE_MIGRATION.md). Do not apply the separately uploaded alternative SQL scripts on top of the numbered migrations. The project ZIP's `0001_initial.sql` is the base schema for this code, and `0002_cms_bridge.sql` adds the CMS document/contact submission integration.
 
-## Required environment variables after migration
+## Environment variables
 
+Frontend build variables:
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (public client key; rely on RLS and never treat it as a secret)
-- Supabase service-role key: server-side only, not `VITE_`, not committed, not embedded in client code
-- Firebase deployment credentials: stored only as GitHub Actions secrets
+- `VITE_SUPABASE_ANON_KEY`
 
+Trusted-only variables:
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `KAVIS_ADMIN_EMAIL`
 
-## Before Firebase Hosting deployment
+Edge Function secrets:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ALLOWED_ORIGIN`
 
-The current website still calls the local `/api` Node backend for admin login, content, and contact submissions. Do not deploy this version as static-only Firebase Hosting because those API routes would not exist. First complete the Supabase backend migration or deploy the Node API separately (e.g., a managed Node service), then configure Hosting rewrites accordingly.
+Never expose the service-role key in browser code or Vercel frontend variables prefixed with `VITE_`.
 
-## First-time local administrator setup (PowerShell)
+## Rollout sequence
 
-1. Open PowerShell in the project folder.
-2. Enter the initial password securely, then run setup. The password is passed only to the setup process and is not printed by the script:
-   ```powershell
-   $env:ADMIN_USERNAME = 'kavisAdminJe'
-   $secure = Read-Host 'Enter initial admin password' -AsSecureString
-   $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-   try { $env:ADMIN_INITIAL_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); npm run setup-admin }
-   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); Remove-Item Env:ADMIN_INITIAL_PASSWORD -ErrorAction SilentlyContinue }
-   ```
-3. Setup writes the hashed password to the local `.env` file. Keep `.env` private; do not share it or commit it.
-4. Start the app using `npm run dev` and sign in using the username and password set during setup.
-5. If `.env` already exists, setup refuses to overwrite it. Back it up and securely manage it before any reset.
+1. Create/backup the Supabase project.
+2. Apply migrations 0001 then 0002.
+3. Create the Supabase Auth admin and assign its trusted app metadata role.
+4. Deploy the `submit-contact` Edge Function and set its secrets.
+5. Import a legacy CMS JSON export, if one exists.
+6. Configure Vercel build variables and deploy to staging.
+7. Test anon, authenticated non-admin, and admin RLS behavior.
+8. Verify media upload, publishing, contact submission, message inbox, refresh/session restore, password change, and mobile layout.
+9. Take a database/storage backup and complete rollback planning before production cutover.
 
-## Supabase SQL migration notes
-
-- Apply `supabase/migrations/0001_initial.sql` to a new/test Supabase project first.
-- SQL creates CMS tables and policies, plus the public media bucket; it does not create the Supabase Auth admin user.
-- Public settings table must contain public website content only. Never place credentials, private recipient addresses, secrets, or draft-only content in `site_settings.public_content`.
-- Create the admin user in Supabase Auth, then assign the `kavis_admin` role only from a trusted server-side process using `app_metadata`. Do not set admin claims from browser code.
-- Contact submissions intentionally have no anonymous insert policy. Implement a server/Edge Function with validation, origin controls, anti-spam, and rate limits before enabling the public contact form on the migrated backend.
-- RLS policies are not a replacement for backend integration testing. Verify behavior with anon, non-admin authenticated, and admin accounts.
+The archive provided for this review did not include the prior server-side CMS JSON file or browser localStorage data. Export these separately if they contain content that must be retained.

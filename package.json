@@ -10,13 +10,16 @@
     "setup-admin": "node scripts/setup-admin.js",
     "start": "node start-prod.js",
     "test": "node --test tests/security.test.js",
-    "check": "node --check server.js && node --check scripts/setup-admin.js"
+    "check": "node --check server.js && node --check scripts/setup-admin.js && node --check scripts/set-admin-role.js && node --check scripts/import-legacy-cms.js && node --check src/lib/supabase.js && node --check src/lib/cms.js",
+    "set-admin-role": "node scripts/set-admin-role.js",
+    "import-legacy-cms": "node scripts/import-legacy-cms.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.1"
+    "react-router-dom": "^6.28.1",
+    "@supabase/supabase-js": "^2.57.0"
   },
   "devDependencies": {
     "vite": "^6.0.1"
