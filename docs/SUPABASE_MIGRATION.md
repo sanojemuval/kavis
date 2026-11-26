@@ -75,3 +75,6 @@ After deploying the updated site and Edge Function, apply `supabase/migrations/0
 ## Media uploads
 
 Admin media is converted to a temporary data URL in the editor, then uploaded to the `kavis-public-assets` Supabase Storage bucket when **Publish Changes** is clicked. The published CMS stores the public Storage URL. Supported formats are PNG, JPEG, WebP, MP4 and WebM. Videos are limited to 40 MB by the editor; Storage is configured for up to 50 MB.
+
+## Migration 0004 — contact and media update
+Apply `supabase/migrations/0004_contact_email_monthly_limit_and_media.sql` after 0001–0003. It enforces a maximum of three contact submissions per normalized email address per calendar month and expands the public media bucket to JPEG, PNG, WebP, GIF, AVIF, MP4, WebM, and MOV. The Edge Function accepts `ALLOWED_ORIGIN` or comma-separated `ALLOWED_ORIGINS` (exact origins, including scheme and hostname).

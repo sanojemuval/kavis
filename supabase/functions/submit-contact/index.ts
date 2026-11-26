@@ -1,25 +1,28 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') || '',
+const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') || Deno.env.get('ALLOWED_ORIGIN') || '')
+  .split(',').map((value) => value.trim()).filter(Boolean);
+const corsFor = (origin: string) => ({
+  'Access-Control-Allow-Origin': allowedOrigins.includes(origin) ? origin : '',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Vary': 'Origin'
-};
+});
+const json = (body: unknown, status: number, origin: string) =>
+  Response.json(body, { status, headers: corsFor(origin) });
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') || '';
-  const allowedOrigin = Deno.env.get('ALLOWED_ORIGIN') || '';
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405, headers: corsHeaders });
-  if (!allowedOrigin || origin !== allowedOrigin) return Response.json({ error: 'Origin not allowed' }, { status: 403, headers: corsHeaders });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsFor(origin) });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, origin);
+  if (!allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed. Check the Edge Function ALLOWED_ORIGIN(S) setting.' }, 403, origin);
 
   try {
     const declaredLength = Number(req.headers.get('content-length') || 0);
-    if (declaredLength > 16 * 1024) return Response.json({ error: 'Inquiry is too large.' }, { status: 413, headers: corsHeaders });
+    if (declaredLength > 16 * 1024) return json({ error: 'Inquiry is too large.' }, 413, origin);
     const body = await req.json();
     if (String(body.website || body.companyWebsite || '').trim()) {
-      return Response.json({ ok: true }, { status: 200, headers: corsHeaders });
+      return json({ ok: true }, 200, origin);
     }
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim().toLowerCase();
@@ -32,7 +35,7 @@ Deno.serve(async (req) => {
     if (!name || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         email.length > 200 || organization.length > 200 || subject.length > 160 ||
         !message || message.length > 5000) {
-      return Response.json({ error: 'Please provide a valid name, email, and message.' }, { status: 400, headers: corsHeaders });
+      return json({ error: 'Please provide a valid name, email, and message.' }, 400, origin);
     }
 
     const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -50,11 +53,11 @@ Deno.serve(async (req) => {
     });
     if (error) {
       const limited = /Rate limit exceeded/i.test(error.message);
-      return Response.json({ error: limited ? 'Too many inquiries. Please try again later.' : 'Unable to submit inquiry.' },
-        { status: limited ? 429 : 400, headers: corsHeaders });
+      const monthly = /Monthly email limit reached/i.test(error.message);
+      return json({ error: monthly ? 'This email address has reached its limit of 3 messages this month.' : limited ? 'Too many inquiries from this network. Please try again later.' : error.message }, monthly || limited ? 429 : 400, origin);
     }
-    return Response.json({ ok: true }, { status: 201, headers: corsHeaders });
+    return json({ ok: true }, 201, origin);
   } catch {
-    return Response.json({ error: 'Unable to process your inquiry.' }, { status: 400, headers: corsHeaders });
+    return json({ error: 'Unable to process your inquiry. Please check the form and try again.' }, 400, origin);
   }
 });

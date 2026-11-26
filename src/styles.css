@@ -105,3 +105,23 @@
 
 /* Service leader profile and separate page layout */
 .service-profile-modal{position:relative;width:min(760px,calc(100vw - 28px));max-height:90vh;overflow:auto;background:#f7fbff;color:#092b58;border-radius:20px;padding:clamp(22px,4vw,38px);box-shadow:0 24px 80px #00152f70}.service-profile-modal h2{font:800 clamp(26px,4vw,38px) Manrope;margin:12px 0 6px}.service-profile-modal p{color:#304968;line-height:1.7}.service-profile-modal>strong{color:#23844b}.service-head-photo{width:150px;height:150px;object-fit:cover;border-radius:18px;display:block;margin:0 0 18px}.service-contact-links{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.service-contact-links a{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:30px;background:#e6f0fb;color:#123b70;text-decoration:none;font-weight:800}.service-contact-links svg{width:17px}.service-profile-modal .contact-form{background:#edf4fc;border-color:#d3e1f1;color:#092b58}.service-profile-modal .contact-form input,.service-profile-modal .contact-form textarea{background:white;color:#092b58;border-color:#c8d7e9}.service-contact-visibility{display:flex;gap:14px;flex-wrap:wrap}.service-contact-visibility label{display:flex;align-items:center;gap:7px;font-size:13px}.service-contact-visibility input{width:auto}
+
+/* KAVIS navigation: compact translucent glass pill, aligned to the right. */
+.header{background:rgba(236,245,255,.62);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);border-bottom:1px solid rgba(255,255,255,.45);box-shadow:0 8px 30px rgba(4,28,61,.12)}
+.nav{margin-left:auto;padding:8px 13px;border:1px solid rgba(255,255,255,.58);border-radius:999px;background:rgba(255,255,255,.36);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 1px rgba(255,255,255,.65),0 5px 20px rgba(5,35,75,.08)}
+.nav-message-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;color:#103b73;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(5,35,75,.08);text-decoration:none}
+.nav-message-icon:hover{background:rgba(255,255,255,.82);transform:translateY(-1px)}
+@media(max-width:760px){.nav{border-radius:0 0 18px 18px;background:rgba(239,246,255,.96);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:15px 22px 22px}.nav-message-icon{margin-left:auto;width:38px;height:38px;flex-basis:38px}.nav-cta{display:none}}
+/* Full-screen gallery lightbox with pointer-friendly zoom controls. */
+.gallery-tile{padding:0;width:100%;height:100%;display:block;text-align:left;background:transparent;cursor:zoom-in;color:inherit}
+.gallery-tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.gallery-tile>div{pointer-events:none}
+.gallery-tile>div span{display:block;color:#f5cf72;font-size:11px;font-weight:700;margin-top:4px}
+.gallery-lightbox{position:fixed;inset:0;z-index:3000;background:rgba(1,10,24,.94);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:76px 24px 58px}
+.gallery-lightbox>img{max-width:min(94vw,1600px);max-height:calc(100vh - 160px);width:auto;height:auto;object-fit:contain;transition:transform .16s ease;transform-origin:center center;box-shadow:0 20px 80px #0008;cursor:zoom-in}
+.gallery-lightbox>p{position:absolute;bottom:17px;left:0;right:0;text-align:center;color:#fff;font-weight:700;margin:0}
+.gallery-lightbox-close{position:absolute;top:18px;right:22px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff1a;color:white;display:grid;place-items:center;cursor:pointer}
+.gallery-lightbox-tools{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:30px;background:#ffffff1a;border:1px solid #ffffff44;color:white;backdrop-filter:blur(12px)}
+.gallery-lightbox-tools button{min-width:34px;height:32px;border:0;border-radius:20px;background:#ffffff22;color:white;font-size:18px;font-weight:800;cursor:pointer;padding:0 10px}
+.gallery-lightbox-tools span{font-size:12px;font-weight:800;min-width:44px;text-align:center}
+.form-alert-error{color:#ffd0c9!important;background:rgba(150,25,20,.22);border:1px solid rgba(255,180,170,.35);padding:10px 12px;border-radius:8px}

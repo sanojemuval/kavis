@@ -2,9 +2,10 @@ import { requireSupabase } from './supabase';
 
 const BUCKET = 'kavis-public-assets';
 const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
+const ALLOWED_MEDIA = ['image/jpeg','image/png','image/webp','image/gif','image/avif','video/mp4','video/webm','video/quicktime'];
 
 function dataUriToBlob(dataUri) {
-  const match = /^data:([^;,]+);base64,([\\s\\S]+)$/.exec(dataUri);
+  const match = /^data:([^;,]+);base64,([\s\S]+)$/.exec(dataUri);
   if (!match) throw new Error('Unsupported uploaded media format.');
   const binary = atob(match[2]);
   const bytes = new Uint8Array(binary.length);
@@ -13,7 +14,7 @@ function dataUriToBlob(dataUri) {
 }
 
 function extensionFor(mime) {
-  return ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' })[mime] || 'bin';
+  return ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' })[mime] || 'bin';
 }
 
 async function uploadMediaValue(value, path) {
@@ -21,12 +22,26 @@ async function uploadMediaValue(value, path) {
   const client = requireSupabase();
   const { blob, mime } = dataUriToBlob(value);
   if (blob.size > MAX_MEDIA_BYTES) throw new Error('A media file exceeds the 50 MB storage limit.');
-  if (!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(mime)) throw new Error('Unsupported media type.');
+  if (!ALLOWED_MEDIA.includes(mime)) throw new Error(`Unsupported media type: ${mime}. Use JPG, PNG, WebP, GIF, AVIF, MP4, WebM, or MOV.`);
   const objectPath = `${path}/${crypto.randomUUID()}.${extensionFor(mime)}`;
   const { error } = await client.storage.from(BUCKET).upload(objectPath, blob, {
     contentType: mime, cacheControl: '31536000', upsert: false
   });
   if (error) throw error;
+  return client.storage.from(BUCKET).getPublicUrl(objectPath).data.publicUrl;
+}
+
+
+export async function uploadMediaFile(file, path = 'uploads') {
+  if (!file) throw new Error('Choose a file first.');
+  if (!ALLOWED_MEDIA.includes(file.type)) throw new Error(`Unsupported file type (${file.type || 'unknown'}). Supported: JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV.`);
+  const max = file.type.startsWith('video/') ? 45 * 1024 * 1024 : 10 * 1024 * 1024;
+  if (file.size > max) throw new Error(file.type.startsWith('video/') ? 'Video must be 45 MB or smaller.' : 'Image must be 10 MB or smaller.');
+  const client = requireSupabase();
+  const ext = extensionFor(file.type);
+  const objectPath = `${path}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await client.storage.from(BUCKET).upload(objectPath, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+  if (error) throw new Error(`Storage upload failed: ${error.message}`);
   return client.storage.from(BUCKET).getPublicUrl(objectPath).data.publicUrl;
 }
 

@@ -42,3 +42,12 @@ Never expose the service-role key in browser code or Vercel frontend variables p
 9. Take a database/storage backup and complete rollback planning before production cutover.
 
 The archive provided for this review did not include the prior server-side CMS JSON file or browser localStorage data. Export these separately if they contain content that must be retained.
+
+## Latest contact, gallery, and media update
+
+1. Apply `supabase/migrations/0004_contact_email_monthly_limit_and_media.sql` after the existing migrations 0001–0003.
+2. In Supabase Edge Function secrets, set `ALLOWED_ORIGIN` to the exact production origin (for example `https://your-domain.com`). If production and preview origins are both required, set `ALLOWED_ORIGINS` to a comma-separated list of exact origins.
+3. Deploy the updated function: `npx supabase functions deploy submit-contact`.
+4. Deploy the updated website to Vercel.
+
+Contact submissions are limited to three per normalized email address per calendar month, with an additional short-window IP abuse limit. Media uploads now go directly to the `kavis-public-assets` Storage bucket instead of first storing large base64 files in browser localStorage. Accepted formats are JPG, PNG, WebP, GIF, AVIF, MP4, WebM, and MOV. Images are limited to 10 MB and videos to 45 MB by the admin UI; the bucket has a 50 MB maximum.
