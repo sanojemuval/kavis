@@ -67,3 +67,11 @@ Also verify:
 - Admin drafts remain local to the current browser until published. Published content is authoritative and is reloaded from Supabase after authentication, fixing the previous stale-draft-overwrites-server bug.
 - Uploaded media is moved from data URIs into Supabase Storage during publishing. Existing base64 media is not intended to remain in public JSON.
 - This repository cannot apply migrations, create the Supabase project, assign roles, set deployment secrets, or deploy the Edge Function without access to the target Supabase/Vercel accounts. Those steps require the project owner.
+
+## KAVIS update: service inquiries
+
+After deploying the updated site and Edge Function, apply `supabase/migrations/0003_service_inquiries.sql` in the Supabase SQL Editor (or with the Supabase CLI). This adds `category`, `service_id`, and `service_name` to contact messages and updates the protected submission RPC. Then redeploy the `submit-contact` Edge Function. Service-specific messages will appear under Admin Portal → Messages → Service inquiries.
+
+## Media uploads
+
+Admin media is converted to a temporary data URL in the editor, then uploaded to the `kavis-public-assets` Supabase Storage bucket when **Publish Changes** is clicked. The published CMS stores the public Storage URL. Supported formats are PNG, JPEG, WebP, MP4 and WebM. Videos are limited to 40 MB by the editor; Storage is configured for up to 50 MB.

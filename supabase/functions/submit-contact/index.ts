@@ -26,6 +26,9 @@ Deno.serve(async (req) => {
     const organization = String(body.organization || '').trim();
     const subject = String(body.subject || body.service || 'Website inquiry').trim();
     const message = String(body.message || '').trim();
+    const category = body.category === 'services' ? 'services' : 'general';
+    const serviceId = String(body.serviceId || '').slice(0, 80);
+    const serviceName = String(body.serviceName || '').trim().slice(0, 160);
     if (!name || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         email.length > 200 || organization.length > 200 || subject.length > 160 ||
         !message || message.length > 5000) {
@@ -42,7 +45,8 @@ Deno.serve(async (req) => {
     );
     const { error } = await supabase.rpc('kavis_submit_contact', {
       p_ip_hash: ipHash, p_name: name, p_email: email,
-      p_organization: organization, p_subject: subject, p_message: message
+      p_organization: organization, p_subject: subject, p_message: message,
+      p_category: category, p_service_id: serviceId || null, p_service_name: serviceName || null
     });
     if (error) {
       const limited = /Rate limit exceeded/i.test(error.message);

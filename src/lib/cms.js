@@ -58,7 +58,7 @@ export async function loadAdminContent(fallback) {
     ...content,
     messages: (messages || []).map(m => ({
       id: m.id, name: m.name, email: m.email, organization: m.organization || '',
-      subject: m.subject || '', message: m.message, receivedAt: m.created_at,
+      subject: m.subject || '', message: m.message, category: m.category || 'general', serviceId: m.service_id || '', serviceName: m.service_name || '', receivedAt: m.created_at,
       read: Boolean(m.read_at)
     }))
   };
@@ -83,7 +83,7 @@ export async function publishAdminContent(content, deletedMessageIds = []) {
     const row = {
       id: message.id, name: message.name, email: message.email,
       organization: message.organization || null, subject: message.subject || null,
-      message: message.message,
+      message: message.message, category: message.category || 'general', service_id: message.serviceId || null, service_name: message.serviceName || null,
       read_at: message.read ? (message.receivedAt || new Date().toISOString()) : null
     };
     const { error } = await client.from('contact_messages').update(row).eq('id', message.id);
