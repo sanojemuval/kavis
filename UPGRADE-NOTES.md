@@ -34,3 +34,9 @@
 - Tightened the header spacing and brand sizing on narrow phones.
 - Regression checks: `npm run check` passed, all 4 security tests passed, and JSX transpilation reported zero diagnostics.
 - A fresh production build could not be completed in this environment because `npm ci` did not finish and the Vite executable was unavailable. Run `npm ci && npm run build` in an environment with npm registry access before deployment.
+
+
+## Header alignment correction (v4)
+- The primary desktop navigation is centered at the exact horizontal midpoint of the header, independent of logo and CTA widths.
+- At widths up to 1250px, the links and CTA collapse into one dropdown so they cannot push the navigation off-center or overlap.
+- The mobile dropdown is anchored to the header container and has a bounded scroll area.

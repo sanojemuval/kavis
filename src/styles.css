@@ -540,3 +540,32 @@
   .header .mobile-toggle{flex-basis:40px;width:40px;height:40px}
   .header .nav{left:-11px;right:-11px}
 }
+
+
+/* ===== FINAL HEADER ALIGNMENT FIX (v4) =====
+   Keep the primary navigation mathematically centered in the viewport/header,
+   independent of the logo width and right-side CTA. Collapse before it can crowd. */
+.header .nav-wrap{position:relative;justify-content:space-between;gap:0}
+.header .nav-wrap>.brand{flex:0 0 auto;min-width:0}
+.header .nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 360px);flex:0 0 auto;margin:0;justify-content:center;gap:clamp(12px,1.25vw,22px)}
+.header .nav>a{font-size:13px;letter-spacing:-.01em}
+.header .nav-cta-desktop{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+.header .nav-cta-desktop:hover{transform:translateY(calc(-50% - 2px))}
+.header .nav-cta-mobile,.header .mobile-toggle{display:none}
+@media(max-width:1250px){
+ .header .nav-wrap,.header.compact .nav-wrap{width:calc(100% - 48px);height:68px}
+ .header .mobile-toggle{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;border:1px solid rgba(8,38,87,.15);border-radius:12px;background:rgba(255,255,255,.42)}
+ .header .nav-cta-desktop{display:none}
+ .header .nav{display:none;position:absolute;left:0;right:0;top:calc(100% + 1px);transform:none;width:100%;max-width:none;max-height:min(72vh,620px);overflow-y:auto;overscroll-behavior:contain;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:14px 20px 18px;margin:0;border:1px solid rgba(255,255,255,.6);border-top:0;border-radius:0 0 20px 20px;background:rgba(235,245,255,.97);box-shadow:0 14px 28px rgba(0,20,55,.18)}
+ .header .nav.is-open{display:flex}
+ .header .nav>a{display:flex;width:100%;min-height:42px;align-items:center;padding:10px 2px;font-size:14px;white-space:normal}
+ .header .nav .nav-cta-mobile{display:flex;justify-content:center;margin-top:8px;padding:12px 18px;border-radius:30px}
+}
+@media(max-width:760px){
+ .header{top:12px;width:calc(100% - 24px);border-radius:20px}
+ .header .nav-wrap,.header.compact .nav-wrap{width:calc(100% - 28px);height:64px}
+ .header .nav{top:calc(100% + 1px);padding:12px 16px 16px}
+ .header .brand-emblem{width:36px;height:36px}
+ .header .brand-word b{font-size:19px}
+ .header .brand-word strong{font-size:12px}
+}
