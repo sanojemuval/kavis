@@ -107,6 +107,19 @@ export async function publishAdminContent(content, deletedMessageIds = []) {
   return safeContent;
 }
 
+// Publish only one settings group while preserving every other already-published CMS field.
+export async function publishSettingsPatch(settingsPatch) {
+  const client = requireSupabase();
+  const { data, error: readError } = await client.from('site_settings').select('public_content').eq('id', 'main').maybeSingle();
+  if (readError) throw readError;
+  const current = data?.public_content && Object.keys(data.public_content).length ? data.public_content : {};
+  const next = { ...current, settings: { ...(current.settings || {}), ...(settingsPatch || {}) } };
+  const safeContent = await externalizeMedia(next);
+  const { error } = await client.from('site_settings').upsert({ id: 'main', public_content: safeContent, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+  if (error) throw error;
+  return safeContent;
+}
+
 export async function submitContactMessage(payload) {
   const client = requireSupabase();
   const { error } = await client.functions.invoke('submit-contact', { body: payload });
