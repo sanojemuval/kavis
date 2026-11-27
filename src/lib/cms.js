@@ -123,5 +123,15 @@ export async function publishSettingsPatch(settingsPatch) {
 export async function submitContactMessage(payload) {
   const client = requireSupabase();
   const { error } = await client.functions.invoke('submit-contact', { body: payload });
-  if (error) throw error;
+  if (error) {
+    let message = error.message || 'Message submission failed.';
+    try {
+      const response = error.context;
+      if (response && typeof response.json === 'function') {
+        const body = await response.clone().json();
+        if (body?.error) message = body.error;
+      }
+    } catch { /* Keep the SDK error when the response has no JSON body. */ }
+    throw new Error(message);
+  }
 }

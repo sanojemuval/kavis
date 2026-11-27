@@ -46,15 +46,22 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
-    const { error } = await supabase.rpc('kavis_submit_contact', {
-      p_ip_hash: ipHash, p_name: name, p_email: email,
-      p_organization: organization, p_subject: subject, p_message: message,
-      p_category: category, p_service_id: serviceId || null, p_service_name: serviceName || null
-    });
+    const floatingEmail = body.channel === 'floating_email';
+    const { error } = floatingEmail
+      ? await supabase.rpc('kavis_submit_floating_contact', {
+          p_name: name, p_email: email, p_subject: subject, p_message: message
+        })
+      : await supabase.rpc('kavis_submit_contact', {
+          p_ip_hash: ipHash, p_name: name, p_email: email,
+          p_organization: organization, p_subject: subject, p_message: message,
+          p_category: category, p_service_id: serviceId || null, p_service_name: serviceName || null
+        });
     if (error) {
       const limited = /Rate limit exceeded/i.test(error.message);
       const monthly = /Monthly email limit reached/i.test(error.message);
-      return json({ error: monthly ? 'This email address has reached its limit of 3 messages this month.' : limited ? 'Too many inquiries from this network. Please try again later.' : error.message }, monthly || limited ? 429 : 400, origin);
+      const daily = /Daily email limit reached/i.test(error.message);
+      const messageText = daily ? 'This email address has already sent a message today. Please try again tomorrow.' : monthly ? 'This email address has reached its limit of 3 messages this month.' : limited ? 'Too many inquiries from this network. Please try again later.' : error.message;
+      return json({ error: messageText }, monthly || limited || daily ? 429 : 400, origin);
     }
     return json({ ok: true }, 201, origin);
   } catch {

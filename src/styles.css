@@ -427,3 +427,116 @@
 @media(max-width:760px){
   .about-page>.about-banner{padding-top:124px;}
 }
+
+/* KAVIS experience upgrades */
+.float-contact a,.float-contact button{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.governance-profile-button{font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s;text-align:center}
+.governance-profile-button:hover{transform:translateY(-4px);box-shadow:0 12px 28px #001c3c25}
+.governance-profile-button .profile-view-more{display:inline-flex;align-items:center;gap:6px;margin-top:9px;color:#0c65a7;font-size:12px;font-weight:800}
+.profile-modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(2,14,32,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:22px}
+.profile-modal{position:relative;width:min(850px,100%);display:grid;grid-template-columns:minmax(220px,.85fr) 1.15fr;gap:26px;padding:28px;border-radius:20px;background:#f8fbff;color:#17365d;box-shadow:0 28px 90px #0007}
+.profile-modal-close{position:absolute;right:13px;top:13px;width:38px;height:38px;border:0;border-radius:50%;background:#e8eff8;color:#24476e;display:grid;place-items:center;cursor:pointer;z-index:2}
+.profile-modal-photo{min-height:300px;max-height:480px;border-radius:14px;overflow:hidden;background:#e6edf6;display:grid;place-items:center;color:#7591b0}
+.profile-modal-photo img{width:100%;height:100%;min-height:300px;max-height:480px;object-fit:cover;cursor:zoom-in;transition:transform .25s}
+.profile-modal-photo img.zoomed{transform:scale(1.8);cursor:zoom-out}
+.profile-modal-copy{align-self:center;padding:20px 12px 20px 0}.profile-modal-copy h2{font:800 30px Manrope;margin:15px 0 5px}.profile-modal-copy strong{color:#15914a}.profile-modal-copy p{color:#526b88;line-height:1.75;white-space:pre-line}.profile-modal-copy a{display:inline-flex;align-items:center;gap:8px;color:#0b5b9d;text-decoration:none;font-weight:700}.profile-modal-copy small{display:block;margin-top:15px;color:#71849b}
+.floating-message-modal{width:min(520px,100%);max-height:92vh;overflow:auto;padding:25px;border-radius:18px;background:#f8fbff;color:#17365d;box-shadow:0 28px 90px #0007}
+.floating-message-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:18px}.floating-message-head h2{font:800 25px Manrope;margin:10px 0 5px}.floating-message-head p{color:#687f99;font-size:13px;margin:0}.floating-message-modal form{display:grid;gap:12px}.floating-message-modal label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#385675}.floating-message-modal input,.floating-message-modal textarea{width:100%;border:1px solid #d9e3ee;border-radius:9px;padding:11px 12px;color:#18395f;font:14px 'DM Sans';background:#fff}.floating-message-modal input:focus,.floating-message-modal textarea:focus{outline:2px solid #c4def7;border-color:#6da6d7}.floating-message-modal .btn{justify-content:center;border:0;cursor:pointer}.floating-message-modal .btn:disabled{opacity:.65;cursor:wait}.floating-success{text-align:center;padding:25px 10px}.floating-success>svg{width:44px;height:44px;color:#15914a}.floating-success h3{font:800 22px Manrope;margin:12px 0 5px}.floating-success p{color:#617894;line-height:1.6}.floating-success button{margin-top:10px}
+.career-job-card{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}.career-job-card>img{width:120px;height:110px;object-fit:cover;border-radius:10px}.career-job-card a{display:inline-flex;align-items:center;gap:7px}.career-detail-page .page-panel{max-width:1000px}.career-detail-page h1{font:800 clamp(32px,5vw,52px) Manrope;margin:12px 0}.career-detail-image{width:100%;max-height:360px;object-fit:cover;border-radius:15px;margin:15px 0 25px}.career-meta{color:#ffdb7a;font-weight:700;margin:0 0 28px}.career-detail-page section{margin:25px 0}.career-detail-page section h2,.career-apply-panel h2{font:800 23px Manrope}.career-detail-page section p,.career-apply-panel p{color:#dce8f5;line-height:1.8;white-space:pre-line}.career-apply-panel{padding:25px;border-radius:15px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);display:flex;flex-wrap:wrap;gap:13px;align-items:center}.career-apply-panel h2,.career-apply-panel p{width:100%;margin:0}.career-apply-panel small{width:100%;color:#d0dfef}
+.governance-admin-box{display:grid;gap:16px}.governance-admin-tabs{justify-content:flex-start;flex-wrap:wrap;margin:0}.governance-admin-tabs button{color:#24476e;background:#f2f6fb;border-color:#dce5ef}.governance-admin-tabs button.active{background:#0b3c7c;color:#fff;border-color:#0b3c7c}
+.service-reference-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 45%,rgba(255,195,61,.19),transparent 56%),linear-gradient(145deg,#0d3e70,#061b39)}
+.service-reference-icon span{width:104px;height:104px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(255,210,103,.48);background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.035));box-shadow:0 12px 35px #00152e70;color:#ffd36c;transform:rotate(-4deg)}
+.service-reference-icon span svg{width:54px;height:54px;stroke-width:1.5;transform:rotate(4deg)}
+.service-reference-icon small{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#d8e7f6}
+.admin-sidebar{overflow-y:auto}.admin-sidebar nav{padding-bottom:20px}.admin-content{min-height:calc(100vh - 110px)}
+@media(max-width:760px){.profile-modal{grid-template-columns:1fr;gap:14px;padding:18px}.profile-modal-photo{min-height:220px;max-height:260px}.profile-modal-photo img{min-height:220px;max-height:260px}.profile-modal-copy{padding:0 3px}.profile-modal-copy h2{font-size:23px}.career-job-card{grid-template-columns:85px 1fr}.career-job-card>img{width:85px;height:90px}.floating-message-modal{padding:18px}.career-apply-panel{align-items:flex-start;flex-direction:column}.governance-admin-tabs{overflow-x:auto;justify-content:flex-start}}
+.governance-tabs{flex-wrap:wrap}
+.governance-add-row{display:flex;gap:8px;align-items:center}.governance-add-row input{min-width:180px;max-width:240px;border:1px solid #d8e1ed;border-radius:9px;padding:10px 12px;font:13px 'DM Sans';color:#24476e}.governance-add-row input:focus{outline:2px solid #d5e9fb;border-color:#6aa5de}
+@media(max-width:760px){.governance-add-row{width:100%;flex-direction:column;align-items:stretch}.governance-add-row input{max-width:none;width:100%}.governance-add-row button{justify-content:center}}
+.admin-nav-label{display:block;padding:14px 13px 6px;color:#88a7ca;font-size:9px;font-weight:800;letter-spacing:1.5px}
+@media(max-width:760px){.admin-nav-label{display:none}}
+
+/* Navigation alignment fix: switch to a dropdown before the desktop links can overflow. */
+@media (max-width:1100px){
+  .header{
+    position:sticky;
+    top:12px;
+    width:calc(100% - 28px);
+    margin:12px auto 0;
+    border-radius:20px;
+  }
+  .header .nav-wrap,
+  .header.compact .nav-wrap{
+    position:relative;
+    width:calc(100% - 32px);
+    height:68px;
+    gap:12px;
+  }
+  .header .brand-word small{display:none}
+  .header .mobile-toggle{
+    display:grid;
+    place-items:center;
+    margin-left:auto;
+    padding:9px;
+    flex:0 0 auto;
+  }
+  .header .nav-cta{display:none}
+  .header .nav{
+    display:none;
+    position:absolute;
+    top:calc(100% + 1px);
+    left:-1px;
+    right:-1px;
+    z-index:5;
+    margin:0;
+    padding:12px 20px 18px;
+    border-radius:0 0 19px 19px;
+    flex-direction:column;
+    align-items:stretch;
+    gap:2px;
+    background:linear-gradient(145deg,rgba(248,252,255,.98),rgba(204,226,247,.96));
+    box-shadow:0 14px 26px rgba(0,20,55,.17);
+  }
+  .header .nav.is-open{display:flex}
+  .header .nav>a{
+    display:flex;
+    width:100%;
+    padding:11px 4px;
+    font-size:14px;
+    line-height:1.3;
+  }
+  .header .nav>a:after{bottom:4px}
+}
+@media (max-width:480px){
+  .header{width:calc(100% - 20px);top:8px;margin-top:8px}
+  .header .nav-wrap,.header.compact .nav-wrap{width:calc(100% - 22px);height:62px}
+  .header .brand-emblem{width:34px;height:34px}
+  .header .brand-word b{font-size:18px}
+  .header .brand-word strong{font-size:12px}
+}
+
+/* Header overflow fix: collapse the full navigation before the links/CTA can push it off-screen. */
+.header .nav-wrap{min-width:0}
+.header .brand{min-width:0}
+.header .nav{min-width:0}
+.header .nav-cta-mobile{display:none}
+@media (max-width:1100px){
+  .header{top:12px;width:calc(100% - 28px);border-radius:20px}
+  .header .nav-wrap,.header.compact .nav-wrap{height:66px;width:calc(100% - 30px);gap:12px}
+  .header .mobile-toggle{display:grid;place-items:center;margin-left:auto;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.55)}
+  .header .nav{display:none;position:absolute;top:calc(100% + 1px);left:-15px;right:-15px;width:auto;max-height:calc(100vh - 100px);overflow-y:auto;margin:0;padding:12px 18px 18px;background:rgba(235,245,255,.97);border:1px solid rgba(6,36,78,.12);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 16px 30px rgba(0,20,55,.18);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;z-index:120}
+  .header .nav.is-open{display:flex}
+  .header .nav>a{display:flex;width:100%;min-height:42px;padding:10px 4px;font-size:14px;white-space:normal}
+  .header .nav>a:after{display:none}
+  .header .nav .nav-cta-mobile{display:flex;justify-content:center;margin-top:8px;padding:12px 16px;border-radius:30px;background:linear-gradient(135deg,#ffd35f,#f0b71d);font-size:13px}
+  .header .nav-cta-desktop{display:none}
+}
+@media (max-width:480px){
+  .header{width:calc(100% - 20px);top:10px}
+  .header .nav-wrap,.header.compact .nav-wrap{width:calc(100% - 22px);height:60px}
+  .header .brand-emblem{width:34px;height:34px}
+  .header .brand-word b{font-size:18px}
+  .header .brand-word strong{font-size:12px}
+  .header .mobile-toggle{flex-basis:40px;width:40px;height:40px}
+  .header .nav{left:-11px;right:-11px}
+}

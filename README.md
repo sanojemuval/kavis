@@ -8,7 +8,7 @@ React + Vite website and content-management portal for KAVIS Partners. The exist
 - Supabase Auth for administrator identity and sessions
 - Supabase PostgreSQL with Row Level Security for website content and private contact messages
 - Supabase Storage for public website media
-- Supabase Edge Function `submit-contact` for validated, rate-limited contact submissions
+- Supabase Edge Function `submit-contact` for validated, rate-limited contact submissions; floating email messages are limited to one per email address per Kigali calendar day
 - Vercel static hosting with `/admin` SPA rewrites
 
 ## Local development
@@ -26,7 +26,7 @@ The public anon key is intentionally present in the browser bundle; database sec
 
 ## Supabase setup and deployment
 
-Follow [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md) in order. It documents SQL migrations, admin role provisioning, Edge Function deployment, media migration, Vercel variables, and security verification.
+Apply the SQL migrations in `supabase/migrations/` in numeric order (0001 through 0005) to the existing Supabase project after taking a backup. Do not rerun the full initial schema against a live database. Deploy the `submit-contact` Edge Function after applying the migrations and set its `ALLOWED_ORIGINS` secret to the exact production website origin(s).
 
 ## Useful commands
 
@@ -40,7 +40,7 @@ Follow [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md) in order. It doc
 
 ## Data migration
 
-The uploaded project archive does not include a `data/cms.json` export or the browser's localStorage. If the old deployment contains custom CMS content, export that data before cutover and use the importer. Do not assume that the default demo content represents your live production content.
+The uploaded project archive does not include a `data/cms.json` export or the browser's localStorage. If the live deployment contains custom CMS content, export that data before cutover and use the importer. Do not assume that the default demo content represents your live production content. The admin CMS stores services, governance categories/profiles, and career listings in `site_settings.public_content`; private website messages remain in `contact_messages`.
 
 ## Production gate
 

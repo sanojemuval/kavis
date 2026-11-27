@@ -1,0 +1,36 @@
+# KAVIS website upgrade notes
+
+## Included changes
+
+- Governance now supports admin-created categories in addition to Board and Management. Each profile opens a biography dialog; its photo can be clicked to zoom.
+- The floating email control now opens a website message form. Its submissions are stored in the protected `contact_messages` inbox and are limited server-side to one per email address per calendar day in the Kigali timezone.
+- Existing Contact-page submissions continue to use the existing monthly email limit.
+- Career listings support detailed opportunity pages, optional images, responsibilities, qualifications, application requirements, application URL, application email, and a closing date.
+- Service cards use a more consistent icon treatment.
+- Service normalization now preserves the saved services array exactly. Previously, the normalizer rebuilt the four built-in services on every load, which made deletion of those services ineffective.
+- Admin governance controls support adding and removing custom groups. Admin content remains in the existing CMS JSON document; contact messages remain in `contact_messages`.
+
+## Supabase deployment
+
+1. Back up the existing Supabase project.
+2. Apply only `supabase/migrations/0005_floating_email_daily_limit.sql` after the already-applied migrations 0001–0004. Do not run the initial setup SQL files against a live project.
+3. Deploy the updated `supabase/functions/submit-contact/index.ts` Edge Function.
+4. Verify the Edge Function `ALLOWED_ORIGINS` secret contains the exact deployed website origin(s).
+5. Test a floating message with a new email address, then test a second submission using that same address on the same Kigali calendar day. The second attempt should be rejected. Confirm the first message appears in Admin → Messages.
+6. Test the normal Contact form separately; its existing monthly cap remains unchanged.
+7. Sign in to Admin, create a governance category and profile, add a career vacancy, delete a built-in service, publish, and verify each change on the public site.
+
+## Validation
+
+- `npm run check`: passed.
+- `npm test`: passed (4 security regression tests).
+- JSX/TS transpile parse: passed with zero diagnostics.
+- `npm run build`: not completed in this environment because dependency installation timed out and the Vite executable was not available. Run `npm ci && npm run build` in an environment with npm registry access before deploying.
+
+## Responsive navigation correction (27 November 2026)
+
+- Corrected the public header at tablet and compact desktop widths. The full eight-link navigation and call-to-action no longer compete for the same horizontal space.
+- At widths up to 1100px, the header uses a compact brand + menu control and opens a full-width, aligned dropdown beneath the glass header.
+- Tightened the header spacing and brand sizing on narrow phones.
+- Regression checks: `npm run check` passed, all 4 security tests passed, and JSX transpilation reported zero diagnostics.
+- A fresh production build could not be completed in this environment because `npm ci` did not finish and the Vite executable was unavailable. Run `npm ci && npm run build` in an environment with npm registry access before deployment.
