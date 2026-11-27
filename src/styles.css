@@ -569,3 +569,80 @@
  .header .brand-word b{font-size:19px}
  .header .brand-word strong{font-size:12px}
 }
+
+/* Final header alignment and page-width correction */
+@media (min-width: 1251px) {
+  .header .nav-wrap,
+  .header.compact .nav-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    width: calc(100% - 72px);
+    max-width: none;
+  }
+  .header .nav-wrap > .brand {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .header .nav-wrap > .nav {
+    grid-column: 2;
+    position: static;
+    inset: auto;
+    transform: none;
+    justify-self: center;
+    width: max-content;
+    max-width: none;
+    min-width: max-content;
+    margin: 0;
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: clamp(10px, 1.15vw, 18px);
+  }
+  .header .nav-wrap > .nav-cta-desktop {
+    grid-column: 3;
+    position: static;
+    justify-self: end;
+    transform: none;
+    margin: 0;
+  }
+  .header .nav-wrap > .nav-cta-desktop:hover {
+    transform: translateY(-2px);
+  }
+  .header .mobile-toggle { display: none !important; }
+}
+
+/* The tablet menu must have a visible toggle at every width where links collapse. */
+@media (max-width: 1250px) {
+  .header .mobile-toggle {
+    display: grid !important;
+    place-items: center;
+    margin-left: auto;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+  }
+  .header .nav-cta-desktop { display: none !important; }
+  .header .nav { display: none; }
+  .header .nav.is-open { display: flex; }
+}
+
+/* Restore a broad page canvas instead of constraining every page to the old 1240px shell. */
+.container {
+  width: min(1400px, calc(100% - 64px));
+}
+.page-panel {
+  width: 100%;
+  max-width: 1400px;
+}
+.career-detail-page .page-panel {
+  max-width: 1240px;
+}
+@media (max-width: 760px) {
+  .container { width: calc(100% - 32px); }
+  .page-panel { width: 100%; }
+}
+@media (min-width: 761px) {
+  .service-detail-page .page-panel,
+  .career-detail-page .page-panel { max-width: 1400px; }
+}
