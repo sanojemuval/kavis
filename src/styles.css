@@ -659,3 +659,22 @@
 .admin-sidebar .admin-brand{min-height:76px}
 
 .hero-logo-wrap .uploaded-brand-logo{width:210px!important;max-height:82px!important;height:auto!important}
+
+
+/* v7: consistent logo geometry, true circular homepage mark and unclipped header branding */
+.header .brand-header {max-width:220px; flex:0 1 auto; overflow:visible}
+.header .brand-header .uploaded-brand-logo {width:min(var(--logo-size,150px),18vw)!important;height:52px!important;max-height:52px!important;object-fit:contain!important;border-radius:0!important;padding:0!important;background:transparent!important;flex:0 1 auto}
+.hero-logo-wrap .brand-hero {width:100%;display:flex;align-items:center;justify-content:center}
+.hero-logo-wrap .brand-hero .uploaded-brand-logo {width:var(--logo-size,220px)!important;height:var(--logo-size,220px)!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;flex:none;border-radius:0!important;padding:0!important;background:transparent}
+.hero-logo-wrap .brand-hero .uploaded-brand-logo.logo-circle {border-radius:50%!important;background:#fff!important;padding:13%!important;object-fit:contain!important;box-shadow:0 16px 38px rgba(0,8,24,.28);border:4px solid rgba(255,255,255,.86)}
+.hero-logo-wrap .brand-hero .uploaded-brand-logo.logo-square {border-radius:14px!important;background:#fff!important;padding:8px!important;object-fit:contain!important;box-shadow:0 16px 38px rgba(0,8,24,.24)}
+.settings-preview-logo.logo-circle {width:150px!important;height:150px!important;border-radius:50%!important;background:#fff;padding:18px;object-fit:contain;border:2px solid #d7e4f2}
+.settings-preview-logo {max-width:220px;max-height:90px;object-fit:contain}
+@media(max-width:980px){
+ .header .brand-header .uploaded-brand-logo {width:min(var(--logo-size,150px),34vw)!important;height:48px!important;max-height:48px!important}
+ .hero-logo-wrap .brand-hero .uploaded-brand-logo {width:min(var(--logo-size,220px),180px)!important;height:min(var(--logo-size,220px),180px)!important}
+}
+@media(max-width:760px){
+ .header .brand-header .uploaded-brand-logo {width:min(var(--logo-size,150px),38vw)!important;height:44px!important;max-height:44px!important}
+ .hero-logo-wrap .brand-hero .uploaded-brand-logo {width:min(var(--logo-size,220px),130px)!important;height:min(var(--logo-size,220px),130px)!important}
+}

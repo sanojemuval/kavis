@@ -1,7 +1,14 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') || Deno.env.get('ALLOWED_ORIGIN') || '')
+const configuredOrigins = (Deno.env.get('ALLOWED_ORIGINS') || Deno.env.get('ALLOWED_ORIGIN') || '')
   .split(',').map((value) => value.trim()).filter(Boolean);
+// Keep the production website working even if the optional allowlist secret was never added.
+// Preview/staging domains still need to be explicitly listed in ALLOWED_ORIGINS.
+const allowedOrigins = [...new Set([
+  'https://kavispartners.com',
+  'https://www.kavispartners.com',
+  ...configuredOrigins
+])];
 const corsFor = (origin: string) => ({
   'Access-Control-Allow-Origin': allowedOrigins.includes(origin) ? origin : '',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

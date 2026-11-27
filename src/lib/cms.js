@@ -132,6 +132,9 @@ export async function submitContactMessage(payload) {
         if (body?.error) message = body.error;
       }
     } catch { /* Keep the SDK error when the response has no JSON body. */ }
+    if (/failed to send a request to the edge function|failed to fetch|networkerror|load failed/i.test(message)) {
+      message = 'The website could not reach Supabase’s submit-contact function. Check that VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in the deployed site, that submit-contact is deployed, and that ALLOWED_ORIGINS includes https://kavispartners.com and https://www.kavispartners.com. Then redeploy the site and function.';
+    }
     throw new Error(message);
   }
 }
