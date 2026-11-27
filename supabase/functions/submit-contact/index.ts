@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get('origin') || '';
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsFor(origin) });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, origin);
-  if (!allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed. Check the Edge Function ALLOWED_ORIGIN(S) setting.' }, 403, origin);
+  if (!allowedOrigins.includes(origin)) return json({ error: `This website domain is not authorised to submit messages (${origin || 'no origin'}). Add the exact production and preview domains to the submit-contact ALLOWED_ORIGINS secret, comma-separated, then redeploy the function.` }, 403, origin);
 
   try {
     const declaredLength = Number(req.headers.get('content-length') || 0);
@@ -64,7 +64,8 @@ Deno.serve(async (req) => {
       return json({ error: messageText }, monthly || limited || daily ? 429 : 400, origin);
     }
     return json({ ok: true }, 201, origin);
-  } catch {
-    return json({ error: 'Unable to process your inquiry. Please check the form and try again.' }, 400, origin);
+  } catch (err) {
+    console.error('submit-contact failed:', err);
+    return json({ error: err instanceof Error ? `Message service error: ${err.message}` : 'Message service error. Check the Supabase Edge Function logs.' }, 500, origin);
   }
 });

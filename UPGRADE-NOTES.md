@@ -40,3 +40,12 @@
 - The primary desktop navigation is centered at the exact horizontal midpoint of the header, independent of logo and CTA widths.
 - At widths up to 1250px, the links and CTA collapse into one dropdown so they cannot push the navigation off-center or overlap.
 - The mobile dropdown is anchored to the header container and has a bounded scroll area.
+
+
+## v6 layout, admin, map and contact updates
+- Rebuilt the header sizing rules so the glass navigation spans the available viewport instead of collapsing to a half-width pill; mobile/tablet keeps the brand visible and the menu button aligned at the right.
+- Added a dedicated **About Us** admin workspace. Banner, introduction, company details, mission, vision, values, network and CTA edits are now handled there, not in general Settings.
+- Removed the password-change panel from the website admin portal; administrator passwords remain managed in Supabase Authentication.
+- The admin brand now uses the same uploaded logo as the public header/footer and updates when the published CMS logo changes.
+- Map supports exact latitude/longitude and zooms to building level. The fallback uses the office address currently published on the website: KG 11 AV, Ikaze House, 3rd Floor, Kismenti, Remera, Gasabo, Kigali, Rwanda. For a truly exact pin, confirm and enter the office coordinates in Settings.
+- The contact Edge Function now returns a diagnostic response and logs unexpected server errors. `ALLOWED_ORIGINS` must include the exact deployed site origin(s); this environment cannot inspect the live Supabase secrets or function logs, so the live cause of a failed submission still needs to be confirmed after deployment.

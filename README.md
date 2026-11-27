@@ -26,7 +26,7 @@ The public anon key is intentionally present in the browser bundle; database sec
 
 ## Supabase setup and deployment
 
-Apply the SQL migrations in `supabase/migrations/` in numeric order (0001 through 0005) to the existing Supabase project after taking a backup. Do not rerun the full initial schema against a live database. Deploy the `submit-contact` Edge Function after applying the migrations and set its `ALLOWED_ORIGINS` secret to the exact production website origin(s).
+Apply the SQL migrations in `supabase/migrations/` in numeric order (0001 through 0005) to the existing Supabase project after taking a backup. Do not rerun the full initial schema against a live database. Deploy the `submit-contact` Edge Function after applying the migrations and set its `ALLOWED_ORIGINS` secret to the exact production website origin(s), comma-separated and without trailing slashes (for example `https://www.example.com,https://example.com`). For the current public domain, include `https://www.kavispartners.com` and `https://kavispartners.com` (plus any preview domain used for testing). If this secret is missing or does not match the browser origin exactly, the function rejects the request before it reaches the database.
 
 ## Useful commands
 

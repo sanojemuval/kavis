@@ -646,3 +646,16 @@
   .service-detail-page .page-panel,
   .career-detail-page .page-panel { max-width: 1400px; }
 }
+
+/* v6: full-width centred glass header; stable logo / nav / CTA columns */
+.header{left:0!important;right:0!important;transform:none!important;width:calc(100% - 48px)!important;max-width:1440px!important;margin-inline:auto!important}
+.header .nav-wrap{width:calc(100% - 48px)!important;max-width:none!important}
+@media(min-width:1251px){.header .nav-wrap{display:grid!important;grid-template-columns:minmax(180px,1fr) auto minmax(180px,1fr)!important}.header .nav-wrap>.nav{grid-column:2!important;justify-self:center!important}.header .nav-wrap>.nav-cta-desktop{grid-column:3!important;justify-self:end!important}}
+@media(max-width:1250px){.header{width:calc(100% - 28px)!important}.header .nav-wrap{width:calc(100% - 28px)!important;display:flex!important}.header .brand{display:flex!important;visibility:visible!important;min-width:0!important}.header .mobile-toggle{margin-left:auto!important}.header .nav{left:0!important;right:0!important;width:100%!important}}
+@media(max-width:760px){.header{width:calc(100% - 24px)!important;top:10px!important;margin:0 auto!important}.header .nav-wrap{height:66px!important;width:calc(100% - 24px)!important}.header .brand-word{display:flex!important}.header .brand-word b{font-size:18px!important}.header .brand-word strong{font-size:12px!important}.header .mobile-toggle{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;flex:0 0 42px!important}}
+/* Admin logo uses the same published CMS asset as the public header. */
+.admin-brand-logo{display:block;width:190px;max-width:100%;max-height:64px;object-fit:contain}
+.admin-login-card .admin-brand-logo{width:210px;max-height:78px}
+.admin-sidebar .admin-brand{min-height:76px}
+
+.hero-logo-wrap .uploaded-brand-logo{width:210px!important;max-height:82px!important;height:auto!important}
