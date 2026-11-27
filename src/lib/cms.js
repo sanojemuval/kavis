@@ -133,7 +133,10 @@ export async function submitContactMessage(payload) {
       }
     } catch { /* Keep the SDK error when the response has no JSON body. */ }
     if (/failed to send a request to the edge function|failed to fetch|networkerror|load failed/i.test(message)) {
-      message = 'The website could not reach Supabase’s submit-contact function. Check that VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in the deployed site, that submit-contact is deployed, and that ALLOWED_ORIGINS includes https://kavispartners.com and https://www.kavispartners.com. Then redeploy the site and function.';
+      const configuredUrl = import.meta.env.VITE_SUPABASE_URL || '';
+      let projectHost = 'not configured';
+      try { projectHost = configuredUrl ? new URL(configuredUrl).host : 'not configured'; } catch { projectHost = 'invalid VITE_SUPABASE_URL'; }
+      message = `Connection to Supabase failed before the message reached the function. Website origin: ${window.location.origin}. Supabase project: ${projectHost}. Check that this is the correct project, that submit-contact is deployed there, and that its ALLOWED_ORIGINS secret contains this exact website origin (no trailing slash). Then inspect Supabase → Edge Functions → submit-contact → Logs. This error does not prove the database rejected the message.`;
     }
     throw new Error(message);
   }
