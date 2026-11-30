@@ -45,12 +45,3 @@ The uploaded project archive does not include a `data/cms.json` export or the br
 ## Production gate
 
 This repository includes the application-side Supabase integration and deployment assets, but production is not complete until the owner applies migrations to the actual Supabase project, provisions the administrator, deploys the Edge Function, configures host environment variables, imports any legacy CMS export, and tests RLS with anonymous, non-admin, and admin accounts. A production build and live deployment could not be executed in this environment because npm registry access was unavailable.
-
-## Daily visitor analytics (added in 0006)
-
-The public site can record privacy-minimal daily analytics using a random UUID stored in the visitor's browser. It records a daily page path and does **not** store names, email addresses, IP addresses, or browser fingerprints. Admin Portal → Analytics shows the latest 5,000 records, a daily unique-visitor bar chart, and a visitor-history list with a clear-history action.
-
-Before analytics will load in production, apply `supabase/migrations/0006_daily_visitor_analytics.sql` after the existing numbered migrations (0001–0005). The analytics panel will display an admin-only migration notice until it is available. Visitors' browser local storage can be cleared, which may result in a new anonymous visitor ID.
-
-### Migration order update
-Apply the numbered migrations in order (0001 through 0006) to the existing Supabase project, after reviewing and backing up the live database. Migration `0006_daily_visitor_analytics.sql` is new for the Analytics panel. Do not run the alternative full setup or replacement SQL files alongside the numbered migrations.
