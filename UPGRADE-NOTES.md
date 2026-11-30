@@ -49,3 +49,9 @@
 - The admin brand now uses the same uploaded logo as the public header/footer and updates when the published CMS logo changes.
 - Map supports exact latitude/longitude and zooms to building level. The fallback uses the office address currently published on the website: KG 11 AV, Ikaze House, 3rd Floor, Kismenti, Remera, Gasabo, Kigali, Rwanda. For a truly exact pin, confirm and enter the office coordinates in Settings.
 - The contact Edge Function now returns a diagnostic response and logs unexpected server errors. `ALLOWED_ORIGINS` must include the exact deployed site origin(s); this environment cannot inspect the live Supabase secrets or function logs, so the live cause of a failed submission still needs to be confirmed after deployment.
+
+## Verification note (Nov 30, 2026)
+- Fixed a public content-load failure handler that referenced an undefined error variable; it now logs the caught error safely.
+- `npm run check` and `npm test` passed in the review environment.
+- Frontend production build could not be verified in this environment: Vite was missing from the installed `node_modules`, and `npm ci` timed out while fetching packages. Re-run `npm ci` and `npm run build` on the local machine before deployment.
+- Visitor analytics require applying `supabase/migrations/0006_daily_visitor_analytics.sql` to the project's Supabase database before admin analytics can load.
