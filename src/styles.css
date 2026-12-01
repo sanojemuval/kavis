@@ -683,3 +683,35 @@
 @media(max-width:760px){.nav-order-row{grid-template-columns:28px 1fr 64px}.nav-order-row code{display:none}.analytics-summary-cards{grid-template-columns:1fr}.analytics-heading-row,.analytics-history-toolbar{align-items:flex-start;flex-direction:column}.analytics-chart{gap:5px}.analytics-bar-wrap{min-width:32px}.settings-map-preview iframe{height:230px}}
 .settings-page-divider{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;padding:13px 15px;margin:7px 0 1px;background:#f1f6fc;border-left:3px solid #d1a12e;border-radius:8px}.settings-page-divider b{color:#21436d;font-size:13px}.settings-page-divider span{color:#71849b;font-size:11px;line-height:1.45}
 .settings-jump-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;padding:10px;background:#f7faff;border:1px solid #e1eaf3;border-radius:12px}.settings-jump-nav a{padding:7px 11px;border:1px solid #dbe6f1;background:#fff;border-radius:20px;text-decoration:none;color:#2b5079;font-size:11px;font-weight:800;transition:all .16s}.settings-jump-nav a:hover{background:#173e6d;color:#fff;transform:translateY(-1px)}.settings-page-divider{scroll-margin-top:24px}
+
+
+/* KAVIS admin polish pass — clearer hierarchy, calmer surfaces, and working settings anchors */
+.admin-shell{background:#eef2f7;color:#172d4d;--admin-gold:#d8aa48;--admin-blue:#123c68}
+.admin-sidebar{background:linear-gradient(180deg,#071a33 0%,#0b294b 58%,#06172d 100%);border-right:1px solid #d8aa4833}
+.admin-sidebar .admin-brand{padding-bottom:16px;border-bottom:1px solid #ffffff14}
+.admin-sidebar nav button{border-radius:10px;color:#d8e4f1;transition:background .18s ease,transform .18s ease}
+.admin-sidebar nav button:hover{background:#ffffff12;transform:translateX(2px)}
+.admin-sidebar nav button.selected{background:linear-gradient(100deg,#d0a244,#e4bb61);color:#102846;box-shadow:0 7px 18px #d0a24428;font-weight:800}
+.admin-sidebar nav button.selected .admin-nav-icon{color:#102846}
+.admin-topbar{background:rgba(255,255,255,.92);border-bottom:1px solid #dce4ee;backdrop-filter:blur(12px)}
+.admin-content{max-width:1600px}
+.admin-page-heading{margin-bottom:18px}
+.admin-page-heading h1{letter-spacing:-.035em}
+.admin-box{border:1px solid #dce5ef;border-radius:15px;box-shadow:0 7px 22px #102b4b08;background:#fff}
+.admin-welcome{background:radial-gradient(circle at 85% 25%,#d7a7462c,transparent 34%),linear-gradient(115deg,#081e3b,#123d68 70%,#176178);border:1px solid #d6ab4b55;box-shadow:0 14px 28px #0b284415}
+.admin-welcome button{background:#e1b653;color:#152c49;border-color:#f2d58c}
+.admin-stat-grid article{border-color:#dce4ee;box-shadow:0 5px 16px #102b4b0b;transition:transform .18s ease,box-shadow .18s ease}
+.admin-stat-grid article:hover{transform:translateY(-2px);box-shadow:0 10px 22px #102b4b12}
+.admin-stat-grid strong{letter-spacing:-.03em}
+.settings-jump-nav{position:sticky;top:10px;z-index:3;background:rgba(245,248,252,.94);backdrop-filter:blur(10px);box-shadow:0 6px 18px #0c27470a}
+.settings-jump-nav a{scroll-margin-top:20px}
+.settings-page-divider{scroll-margin-top:90px;box-shadow:inset 0 0 0 1px #dfe8f2}
+.settings-page-divider b{letter-spacing:.01em}
+.settings-fields label input:not([type=color]),.settings-fields label textarea,.settings-fields label select{transition:border-color .16s ease,box-shadow .16s ease}
+.settings-fields label input:not([type=color]):focus,.settings-fields label textarea:focus,.settings-fields label select:focus{outline:none;border-color:#a98335;box-shadow:0 0 0 3px #d7b05a26}
+.analytics-summary-cards article{border-color:#dfe6ef;background:linear-gradient(180deg,#fff,#f8fafc)}
+.analytics-chart{background:linear-gradient(180deg,#fff,#f8fafc);border-color:#dfe6ef}
+.analytics-bar{background:linear-gradient(180deg,#d8b25a,#174b78)}
+.admin-danger{transition:background .15s ease,transform .15s ease}
+.admin-danger:hover{background:#ffe9e9;transform:translateY(-1px)}
+@media(max-width:760px){.settings-jump-nav{position:relative;top:auto}}
