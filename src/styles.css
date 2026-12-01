@@ -742,3 +742,59 @@
 .admin-settings .settings-group-card>.settings-full-row{grid-column:1/-1}
 .admin-settings #settings-media{scroll-margin-top:95px}
 @media(max-width:760px){.admin-settings .settings-group-card{grid-template-columns:1fr;padding:13px;gap:12px}.admin-settings .settings-group-card .settings-page-divider,.admin-settings .settings-group-card>.settings-full-row{grid-column:1}}
+
+/* KAVIS Admin Workspace redesign — executive dashboard, clearer cards, responsive controls */
+.admin-sidebar{background:linear-gradient(180deg,#06162c 0%,#0a2543 55%,#06172b 100%);border-right:1px solid #d2a94a30}
+.admin-sidebar nav button{font-size:13px;letter-spacing:.01em;padding:12px 14px;border-radius:10px}
+.admin-sidebar nav button.selected{background:linear-gradient(110deg,#c49a3c,#e1b85e);color:#102746;box-shadow:0 8px 18px #c69d3c25}
+.admin-sidebar nav button.selected .admin-nav-icon{color:#102746}
+.admin-brand{min-height:74px}
+.admin-topbar{height:68px;background:rgba(250,252,255,.94);box-shadow:0 4px 18px #0c264008}
+.admin-content{padding:26px 30px 36px}
+.admin-page-heading{align-items:center;margin-bottom:22px}
+.admin-page-heading h1{font-size:30px}
+.admin-welcome{min-height:150px;padding:30px 32px;border-radius:18px;background:radial-gradient(circle at 90% 10%,#cda44a24,transparent 30%),linear-gradient(120deg,#071a32,#102f51 60%,#134f63);box-shadow:0 16px 34px #071d371a}
+.admin-welcome h2{font-size:25px;letter-spacing:-.03em}
+.admin-welcome p{max-width:650px;line-height:1.65}
+.admin-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.admin-stat-grid article{border-radius:15px;padding:16px 17px;min-height:88px;background:linear-gradient(180deg,#fff,#f9fbfe)}
+.admin-stat-grid strong{font-size:28px}
+.admin-dashboard-columns{grid-template-columns:minmax(0,1fr);gap:16px}
+.admin-dashboard-columns .admin-box{padding:20px 22px;border-radius:16px}
+.quick-action-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.quick-action-grid button{min-height:54px;border:1px solid #dfe7f0;border-radius:12px;background:linear-gradient(180deg,#fff,#f7fafe);color:#173b62;box-shadow:0 3px 10px #102b4b08;transition:transform .16s,box-shadow .16s,border-color .16s}
+.quick-action-grid button:hover{transform:translateY(-2px);border-color:#c8d7e8;box-shadow:0 8px 20px #102b4b10}
+.admin-box{border-radius:16px;overflow:hidden}
+.admin-list-header{gap:16px}
+.admin-item-row{border-radius:12px;transition:background .16s,border-color .16s}
+.admin-item-row:hover{background:#f7fafe}
+.admin-settings .settings-group-card{border-radius:16px;box-shadow:0 4px 18px #102b4b08;padding:20px}
+.admin-settings .settings-page-divider{background:linear-gradient(110deg,#eef4fa,#fbfdff);border-left-color:#c6a04b;border-radius:10px}
+.admin-settings .settings-upload-grid article{border-radius:16px;box-shadow:0 6px 20px #102b4b08}
+.admin-settings .settings-jump-nav{border:1px solid #dfe7f0;border-radius:13px;padding:9px;background:#fff;box-shadow:0 4px 16px #102b4b08}
+.admin-settings .settings-jump-nav a{border-radius:8px;padding:7px 10px;background:#f3f7fb;color:#254a72}
+.admin-settings .settings-jump-nav a:hover{background:#e7eff8}
+.analytics-box{padding:22px!important;background:linear-gradient(180deg,#fff,#f8fbfe)!important}
+.analytics-heading-row{align-items:center;margin-bottom:18px}
+.analytics-heading-row h3{font-size:18px;letter-spacing:-.02em;color:#173a62}
+.analytics-heading-row p{max-width:750px;line-height:1.6}
+.analytics-summary-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.analytics-summary-cards article{border-radius:14px;padding:17px;background:linear-gradient(145deg,#102d4e,#183e63)!important;color:#f4f8ff;box-shadow:0 10px 22px #0b274b16;border:1px solid #d0a64b30!important}
+.analytics-summary-cards small{color:#c5d5e8!important;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.analytics-summary-cards strong{font-size:28px;color:#fff!important;letter-spacing:-.03em}
+.analytics-chart{min-height:190px;border-radius:15px;padding:18px 15px 14px;background:linear-gradient(180deg,#0d2037,#122b47)!important;border:1px solid #284663!important;gap:8px}
+.analytics-bar-wrap{gap:6px;min-width:0}
+.analytics-bar-value{color:#d6e2f1;font-size:10px}
+.analytics-bar{max-width:38px;width:70%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e0b858,#3289bb)!important;box-shadow:0 0 16px #3289bb22;transition:height .3s ease}
+.analytics-bar-wrap small{color:#a8bfd8}
+.analytics-history-toolbar{padding:18px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.analytics-history-toolbar h4{font-size:15px;color:#183b63;margin:0}
+.analytics-history-list{max-height:380px;overflow:auto;border:1px solid #e1e9f1;border-radius:13px;background:white}
+.analytics-history-row{padding:12px 15px;border-bottom:1px solid #eef2f6;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.analytics-history-row:last-child{border-bottom:0}
+.analytics-history-row small{display:block;color:#70849b;margin-top:3px}
+.analytics-history-row span{color:#617991;font-size:12px}
+.admin-warning.admin-only-warning{display:flex;align-items:flex-start;gap:12px;padding:17px 18px;border:1px solid #e7c982;border-radius:14px;background:linear-gradient(120deg,#fff8e7,#fffdf7);color:#77551c;line-height:1.65}
+.admin-warning.admin-only-warning svg{flex:none;margin-top:3px}
+@media(max-width:1150px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.admin-content{padding:18px 14px 28px}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-stat-grid{grid-template-columns:1fr 1fr;gap:9px}.admin-stat-grid article{padding:12px;gap:10px}.admin-stat-grid strong{font-size:22px}.admin-welcome{padding:22px;align-items:flex-start;flex-direction:column}.quick-action-grid{grid-template-columns:1fr 1fr}.analytics-box{padding:15px!important}.analytics-summary-cards{grid-template-columns:1fr 1fr}.analytics-chart{overflow-x:auto}.analytics-bar-wrap{min-width:24px}.analytics-history-toolbar{align-items:flex-start;flex-direction:column}}
