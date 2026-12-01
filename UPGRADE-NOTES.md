@@ -55,3 +55,16 @@
 - `npm run check` and `npm test` passed in the review environment.
 - Frontend production build could not be verified in this environment: Vite was missing from the installed `node_modules`, and `npm ci` timed out while fetching packages. Re-run `npm ci` and `npm run build` on the local machine before deployment.
 - Visitor analytics require applying `supabase/migrations/0006_daily_visitor_analytics.sql` to the project's Supabase database before admin analytics can load.
+
+
+## Dec 1, 2026 review update (supersedes earlier migration instructions)
+
+- Settings jump links now have matching anchor targets and the Settings content is grouped into section cards. A Media jump link was added.
+- Analytics display a full 14-day calendar (including zero-visitor days). Migration `0007_analytics_validation_and_limits.sql` validates allowed route paths, caps writes at 25,000 records/day and 20 records/visitor/day, serializes daily cap checks, and adds date/time indexes.
+- Migration `0008_storage_media_type_alignment.sql` aligns Supabase Storage MIME types with the frontend picker (JPEG, PNG, WebP, GIF, AVIF, MP4, WebM, QuickTime).
+- Exact map coordinates are range-checked (latitude −90..90, longitude −180..180) before being used; otherwise the map falls back to the address/query.
+- Server and Vercel security headers now include CSP permissions for Supabase API connections and hosted video, while blocking object embeds.
+- For an existing database, **do not re-run 0001–0005**. Verify `0006` exists; apply `0007`, then `0008`. If `0006` is missing, apply `0006` before `0007`. Back up first.
+- Verification in this environment: `npm test` passes 11 tests; `npm run check` passes; JSX parser reports zero diagnostics. The full Vite build and live Supabase verification remain blocked because npm installation timed out.
+- Contact submission hardening: streamed 16 KiB request cap; rate-limit IP identifiers now use HMAC-SHA-256 with the server-only Supabase service-role secret; internal database errors are logged but not returned to visitors.
+- Hidden Services/Careers sections now also block direct detail routes, not just top-level navigation.

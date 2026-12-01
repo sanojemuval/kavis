@@ -78,3 +78,13 @@ Admin media is converted to a temporary data URL in the editor, then uploaded to
 
 ## Migration 0004 — contact and media update
 Apply `supabase/migrations/0004_contact_email_monthly_limit_and_media.sql` after 0001–0003. It enforces a maximum of three contact submissions per normalized email address per calendar month and expands the public media bucket to JPEG, PNG, WebP, GIF, AVIF, MP4, WebM, and MOV. The Edge Function accepts `ALLOWED_ORIGIN` or comma-separated `ALLOWED_ORIGINS` (exact origins, including scheme and hostname).
+
+## Migration order update (Dec 1, 2026)
+
+For a **new empty project**, apply numbered migrations `0001` through `0008` in numeric order, then deploy the Edge Function and configure the frontend. For an **existing project**, do not reapply the initial schema or the separate full/replacement SQL scripts. Take a backup and confirm which numbered migrations and objects exist before applying anything.
+
+- `0006_daily_visitor_analytics.sql` creates the visitor table/RPC. If it is already present, do not rerun it just to install the update.
+- `0007_analytics_validation_and_limits.sql` must follow `0006`; it adds path validation, write caps, and indexes.
+- `0008_storage_media_type_alignment.sql` updates the `kavis-public-assets` MIME allow-list to match the current upload picker.
+
+The Dec 1 frontend update also groups Settings into section cards, fixes jump targets, shows 14 calendar days in analytics including zero days, and range-checks exact office coordinates. Deployment CSP now permits Supabase API and video media connections. Live database execution and host verification remain owner/deployment tasks.

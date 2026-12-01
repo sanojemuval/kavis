@@ -1,14 +1,26 @@
-# KAVIS Partners update — 1 December 2026
+# KAVIS Partners — Update changelog (2026-12-01)
 
-## Verified source review
-The uploaded baseline already contained several previously requested features: page-order editor, Settings section jump links, anonymous visitor analytics UI and migration (`0006_daily_visitor_analytics.sql`), office coordinates preview, and governance email/LinkedIn fields. These were present before this update; they are not newly added here.
-
-## Changes made in this update
-- Fixed the Settings quick-navigation anchors: the Brand, Home, Navigation, Services, Clients & Partners, Gallery, Contact, Careers, and SEO links now point to their matching section IDs. Before this patch, the links were authored but their targets were missing.
-- Added a visible admin styling refinement pass: selected navigation state uses a refined gold accent, sidebar interactions are clearer, welcome/stat cards have improved hierarchy, Settings navigation is sticky on larger screens, settings sections have scroll offset, and form focus states are more visible.
+## Changes in this review
+- Settings jump links now point to real section anchors; settings are grouped into distinct editor cards and a Media anchor is added.
+- Map coordinates are validated before the admin preview/public floating map uses them; coordinate fields now show valid min/max bounds.
+- Analytics chart now displays the last 14 calendar days including zero visitor days.
+- Added `0007_analytics_validation_and_limits.sql`: allowed route validation, daily and per-visitor write caps, advisory lock, and indexes.
+- Added `0008_storage_media_type_alignment.sql`: fixes mismatch between front-end media types and Supabase bucket allow-list.
+- Tightened CSP in the local Node server and Vercel config to permit Supabase API/media while blocking object embeds.
+- Expanded regression tests for analytics migration guards, storage MIME alignment, and deployment CSP.
 
 ## Verification
-- `npm test`: passed (4/4 tests).
+- `npm test`: **11/11 passed**.
 - `npm run check`: passed.
-- `npm run build`: not completed because Vite was unavailable; `npm ci` was attempted but timed out in this environment.
-- UI behavior was not browser-tested in this environment.
+- JSX syntax parsing using installed TypeScript parser: **0 diagnostics**.
+- `vercel.json`: valid JSON.
+- `npm ci`: timed out fetching packages; Vite is unavailable. **Production build not verified.**
+- Live Supabase migration execution, RLS tests against actual project, deployment, and browser visual/functional QA are **not performed**.
+
+## Existing baseline features (not new in this review)
+- Stable-ID navigation ordering, Governance email/LinkedIn fields, admin Analytics page, daily analytics migration 0006, map settings, and media upload UI already existed in the baseline.
+- Hardened `submit-contact`: streamed body limit, HMAC-keyed IP-rate-limit identifiers (using the server-only service-role secret), and sanitized visitor-facing internal errors.
+- Hidden page visibility now blocks direct service/career detail routes too.
+- Reorganized Settings more meaningfully: company/branding, home, navigation, services, clients, gallery, contact, careers, SEO, media, and map are separated; redundant address/map query fields were removed from Brand and the contact-form title moved to Contact.
+- Hardened the contact Edge Function with streamed body size enforcement, HMAC-based IP-rate-limit hashes using the server-only service-role secret, and sanitized errors.
+- Direct service/career detail routes now respect the section visibility toggle.

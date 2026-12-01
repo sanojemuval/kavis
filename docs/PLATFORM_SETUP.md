@@ -51,3 +51,7 @@ The archive provided for this review did not include the prior server-side CMS J
 4. Deploy the updated website to Vercel.
 
 Contact submissions are limited to three per normalized email address per calendar month, with an additional short-window IP abuse limit. Media uploads now go directly to the `kavis-public-assets` Storage bucket instead of first storing large base64 files in browser localStorage. Accepted formats are JPG, PNG, WebP, GIF, AVIF, MP4, WebM, and MOV. Images are limited to 10 MB and videos to 45 MB by the admin UI; the bucket has a 50 MB maximum.
+
+## Migration checklist update (Dec 1, 2026)
+
+For an empty Supabase project, run all numbered migrations 0001–0008 in order. For a project that already contains KAVIS tables, back up first and confirm which migrations are already applied. Do not re-run 0001–0005 or any replacement/full setup SQL. The analytics validation migration 0007 depends on analytics migration 0006; apply 0007 after 0006, then apply 0008 for Storage MIME type alignment. See the latest section in `SUPABASE_MIGRATION.md` for details.
