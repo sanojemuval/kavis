@@ -1,23 +1,15 @@
-# KAVIS Admin Workspace Rebuild — 2026-12-01
+# KAVIS Admin Dashboard rebuild pass — 2026-12-01
 
-## Implemented in this package
-- Refined the admin workspace shell and sidebar styling, with consistent navy/gold styling.
-- Improved Dashboard KPI card layout, quick action cards, spacing, and responsive breakpoints.
-- Refined Settings section cards, jump navigation and media panels.
-- Reworked Analytics styling for KPI summary cards, 14-day visitor bars, and scrollable visitor history.
-- Improved Analytics error guidance so errors distinguish likely missing table/schema issues, permission/RLS issues, and Supabase configuration issues; errors remain admin-side and logged in console.
+This pass makes a visible structural change to the Admin Portal Dashboard rather than a styling-only patch.
 
-## Existing capabilities retained
-- Content editing and publishing flow.
-- Governance profile fields, including email and LinkedIn.
-- Existing visitor analytics collection/history and clear-history action.
-- Settings for brand, homepage/inner-page media, navigation visibility, and office map.
+## Changed
+- Replaced the previous single welcome panel + basic KPI row + single quick-action box with an executive overview hero, a labeled content inventory section, redesigned content KPI cards, two-column quick actions and workspace shortcuts.
+- Added responsive styles for the new dashboard sections at tablet and mobile breakpoints.
+- Kept existing admin actions/navigation destinations intact.
 
 ## Verification
-- `npm test`: 11 tests passed.
-- `npm run check`: passed before JSX-specific check; it checks server/scripts/libs only.
-- JSX parser/build verification was not completed. `npm ci` timed out and Vite was not available.
-- Browser interaction and live Supabase verification have not been performed.
-
-## Deployment caution
-Do not deploy before completing a local dependency install and `npm run build`, then test admin login, Analytics, page navigation, content publishing, uploads, map, and mobile responsiveness.
+- `npm test`: 11/11 security regression tests pass.
+- `npm run check`: pass.
+- JSX production build: not verified; `npm ci` timed out in this environment, so Vite is not installed.
+- No browser visual QA or live Supabase verification performed.
+- Analytics remains dependent on the correct Supabase visitor analytics migrations and access policies being deployed. The admin error message helps diagnose missing tables/schema or permissions but does not repair the remote database.
