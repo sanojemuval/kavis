@@ -95,16 +95,17 @@ pm2 save
 pm2 startup   # follow the printed systemd command once
 ```
 
-Point an existing domain at this app by disabling the old Apache site and enabling the example in [`deploy/apache-kavis.conf.example`](deploy/apache-kavis.conf.example):
+Point the existing domain at this app with [`deploy/apache-kavis.conf.example`](deploy/apache-kavis.conf.example) (HTTP→HTTPS + proxy to `:4174`):
 
 ```bash
 sudo a2enmod proxy proxy_http headers rewrite ssl
-sudo a2dissite OLD_SITE.conf
 sudo cp /var/www/kavis/deploy/apache-kavis.conf.example /etc/apache2/sites-available/kavis.conf
-# edit ServerName / ServerAlias to your domain
+# Disable the previous site that owned the domain (example names below)
+sudo a2dissite kavispartners.conf kavispartners-le-ssl.conf
 sudo a2ensite kavis.conf
 sudo apache2ctl configtest && sudo systemctl reload apache2
-sudo certbot --apache -d yourdomain.com -d www.yourdomain.com
+# Only if TLS certs are missing:
+# sudo certbot --apache -d kavispartners.com -d www.kavispartners.com
 ```
 
 Configure the `MYSQL_*` and `ADMIN_*` environment variables on the host. Uploaded media are stored under `uploads/` and served at `/uploads/...`. GitHub Actions deploy reloads PM2 after each push to `main`.
