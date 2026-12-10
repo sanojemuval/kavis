@@ -1,58 +1,69 @@
-import fs from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import mysql from 'mysql2/promise';
+import { fileURLToPath } from 'node:url';
 
-const [,, inputPath] = process.argv;
-const url = process.env.VITE_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!inputPath || !url || !serviceKey) {
-  console.error('Usage: node scripts/import-legacy-cms.js <path-to-cms.json> (with VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set)');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+function loadEnv(file) {
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (match && !process.env[match[1]]) process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
+  }
+}
+loadEnv(path.join(root, '.env'));
+
+const source = process.argv[2];
+if (!source || !fs.existsSync(source)) {
+  console.error('Usage: node scripts/import-legacy-cms.js <path-to-cms.json>');
   process.exit(1);
 }
-const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
-const source = JSON.parse(await fs.readFile(inputPath, 'utf8'));
-const { messages = [], ...publicContent } = source;
-const ext = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'video/mp4':'mp4', 'video/webm':'webm' };
 
-async function moveMedia(value, path = 'legacy-import') {
-  if (Array.isArray(value)) return Promise.all(value.map((v, i) => moveMedia(v, `${path}/${i}`)));
-  if (value && typeof value === 'object') {
-    const out = {};
-    for (const [key, child] of Object.entries(value)) out[key] = await moveMedia(child, `${path}/${key}`);
-    return out;
-  }
-  if (typeof value !== 'string' || !value.startsWith('data:')) return value;
-  const match = /^data:([^;,]+);base64,([\\s\\S]+)$/.exec(value);
-  if (!match || !ext[match[1]]) throw new Error(`Unsupported legacy media at ${path}`);
-  const bytes = Buffer.from(match[2], 'base64');
-  if (bytes.length > 50 * 1024 * 1024) throw new Error(`Media exceeds 50 MB at ${path}`);
-  const objectPath = `${path}/${randomUUID()}.${ext[match[1]]}`;
-  const { error } = await supabase.storage.from('kavis-public-assets').upload(objectPath, bytes, {
-    contentType: match[1], cacheControl: '31536000', upsert: false
-  });
-  if (error) throw error;
-  return supabase.storage.from('kavis-public-assets').getPublicUrl(objectPath).data.publicUrl;
+const raw = JSON.parse(fs.readFileSync(source, 'utf8'));
+const { messages = [], ...publicContent } = raw || {};
+const connection = await mysql.createConnection({
+  host: process.env.MYSQL_HOST || '127.0.0.1',
+  port: Number(process.env.MYSQL_PORT || 3307),
+  user: process.env.MYSQL_USER || 'kavis',
+  password: process.env.MYSQL_PASSWORD || 'kavis',
+  database: process.env.MYSQL_DATABASE || 'kavis',
+  allowPublicKeyRetrieval: true
+});
+
+await connection.execute(
+  `INSERT INTO site_settings (id, public_content) VALUES ('main', CAST(? AS JSON))
+   ON DUPLICATE KEY UPDATE public_content = VALUES(public_content)`,
+  [JSON.stringify(publicContent)]
+);
+
+let imported = 0;
+for (const m of messages) {
+  const id = String(m.id || crypto.randomUUID()).slice(0, 36);
+  const created = m.receivedAt
+    ? new Date(m.receivedAt).toISOString().slice(0, 19).replace('T', ' ')
+    : new Date().toISOString().slice(0, 19).replace('T', ' ');
+  const [result] = await connection.execute(
+    `INSERT IGNORE INTO contact_messages
+     (id, name, email, organization, subject, message, category, service_id, service_name, channel, read_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      String(m.name || '').slice(0, 120),
+      String(m.email || '').slice(0, 200),
+      m.organization || null,
+      m.subject || null,
+      String(m.message || ''),
+      m.category || 'general',
+      m.serviceId || null,
+      m.serviceName || null,
+      m.channel || 'contact_form',
+      m.read ? created : null,
+      created
+    ]
+  );
+  if (result.affectedRows) imported++;
 }
 
-const migratedContent = await moveMedia(publicContent);
-const { error: contentError } = await supabase.from('site_settings').upsert({
-  id: 'main', public_content: migratedContent
-}, { onConflict: 'id' });
-if (contentError) throw contentError;
-
-let importedMessages = 0;
-for (const message of messages) {
-  const { error } = await supabase.from('contact_messages').insert({
-    id: randomUUID(),
-    name: String(message.name || '').slice(0, 120),
-    email: String(message.email || '').slice(0, 200).toLowerCase(),
-    organization: String(message.organization || '').slice(0, 200) || null,
-    subject: String(message.subject || '').slice(0, 160) || null,
-    message: String(message.message || '').slice(0, 5000),
-    created_at: message.receivedAt || new Date().toISOString(),
-    read_at: message.read ? (message.receivedAt || new Date().toISOString()) : null
-  });
-  if (error) throw error;
-  importedMessages++;
-}
-console.log(`Imported public CMS content and ${importedMessages} contact messages.`);
+await connection.end();
+console.log(`Imported CMS public content and ${imported} contact messages into MySQL.`);

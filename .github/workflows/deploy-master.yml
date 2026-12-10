@@ -1,0 +1,136 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  # Scan → audit → deploy (main only).
+  scan:
+    uses: ./.github/workflows/security-malware-scan.yml
+
+  audit:
+    needs: scan
+    if: ${{ needs.scan.result == 'success' }}
+    uses: ./.github/workflows/audit.yml
+
+  deploy:
+    needs: audit
+    if: ${{ needs.audit.result == 'success' }}
+    runs-on: ubuntu-latest
+
+    env:
+      # Host comes from SERVER_HOST. Override user/port with SERVER_USER / SERVER_PORT.
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ vars.SERVER_USER || 'root' }}
+      SERVER_PORT: ${{ vars.SERVER_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/kavis' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check backend syntax
+        run: pnpm run check
+
+      - name: Build frontend
+        run: pnpm run build
+
+      - name: Configure SSH
+        run: |
+          if [ -z "$SERVER_HOST" ]; then
+            echo "ERROR: SERVER_HOST secret is not set in GitHub repository secrets."
+            exit 1
+          fi
+          if [ -z "$SSH_KEY" ]; then
+            echo "ERROR: SSH_PRIVATE_KEY_PROD secret is not set in GitHub repository secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf 'Host prod\n  HostName %s\n  User %s\n  Port %s\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n  IdentityFile ~/.ssh/id_rsa\n  ConnectTimeout 15\n' \
+            "$SERVER_HOST" "$SERVER_USER" "$SERVER_PORT" > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY_PROD }}
+
+      - name: Verify server prerequisites
+        run: |
+          ssh prod "
+            set -e
+            mkdir -p '$DEPLOY_PATH' '$DEPLOY_PATH/uploads' '$DEPLOY_PATH/logs'
+            test -w '$DEPLOY_PATH'
+            command -v docker >/dev/null
+            docker compose version >/dev/null
+            command -v node >/dev/null
+            command -v pnpm >/dev/null
+            node -v
+            pnpm -v
+          "
+
+      - name: Sync app to server
+        run: |
+          rsync -az --delete \
+            --exclude='.git' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='node_modules' \
+            --exclude='uploads' \
+            --exclude='logs' \
+            --exclude='data' \
+            --exclude='.data' \
+            ./ "prod:$DEPLOY_PATH/"
+
+      - name: Start MySQL and restart Kavis API
+        run: |
+          ssh prod "
+            set -e
+            cd '$DEPLOY_PATH'
+
+            if [ ! -f .env ]; then
+              echo 'ERROR: $DEPLOY_PATH/.env is missing on the server.'
+              echo 'Create it from .env.example with production MYSQL_* and ADMIN_* values.'
+              exit 1
+            fi
+
+            # MySQL only (compose file in this repo). App process is Node, not a container.
+            docker compose up -d
+            docker compose ps
+
+            pnpm install --frozen-lockfile --prod
+
+            # Apply schema when tables are missing; safe to re-run.
+            pnpm run db:init
+
+            mkdir -p uploads logs
+
+            if systemctl cat kavis >/dev/null 2>&1; then
+              sudo systemctl restart kavis
+              sudo systemctl --no-pager --full status kavis || true
+            else
+              # Fallback when no systemd unit is installed yet.
+              if [ -f logs/kavis.pid ] && kill -0 \"\$(cat logs/kavis.pid)\" 2>/dev/null; then
+                kill \"\$(cat logs/kavis.pid)\" || true
+                sleep 1
+              fi
+              nohup pnpm start >> logs/app.log 2>&1 &
+              echo \$! > logs/kavis.pid
+              sleep 2
+              kill -0 \"\$(cat logs/kavis.pid)\"
+            fi
+
+            echo 'Deploy complete'
+          "

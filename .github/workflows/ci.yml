@@ -14,14 +14,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'pnpm'
       - name: Install dependencies
-        run: npm install
+        run: pnpm install --frozen-lockfile
       - name: Check backend syntax
-        run: npm run check
-      - name: Run security regression tests\n        run: npm test\n      - name: Audit dependency tree
-        run: npm audit --audit-level=high
+        run: pnpm run check
+      - name: Run security regression tests
+        run: pnpm test
+      - name: Audit dependency tree
+        run: pnpm audit --audit-level=high
       - name: Build frontend
-        run: npm run build
+        run: pnpm run build
