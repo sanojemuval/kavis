@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import mysql from 'mysql2/promise';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,6 +61,7 @@ fs.writeFileSync(envPath, Object.entries(merged).map(([k, v]) => `${k}=${v}`).jo
 try { fs.chmodSync(envPath, 0o600); } catch { /* ignore */ }
 
 try {
+  const mysql = await import('mysql2/promise');
   const connection = await mysql.createConnection(mysqlConfig);
   await connection.execute(
     `INSERT INTO admins (username, password_hash) VALUES (?, ?)

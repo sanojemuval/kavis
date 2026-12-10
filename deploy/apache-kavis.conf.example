@@ -1,0 +1,68 @@
+# Example Apache vhost for Kavis Partners (reverse proxy to PM2/Node on :4174).
+# Use this when the domain previously served another site on the same server.
+#
+# Prerequisites on the server:
+#   sudo a2enmod proxy proxy_http headers rewrite ssl
+#   sudo systemctl reload apache2
+#
+# Setup:
+# 1. Copy and edit server names / paths:
+#      sudo cp deploy/apache-kavis.conf.example /etc/apache2/sites-available/kavis.conf
+#      sudo nano /etc/apache2/sites-available/kavis.conf
+# 2. Disable the old site that currently owns the domain:
+#      sudo a2dissite OLD_SITE.conf
+# 3. Enable Kavis:
+#      sudo a2ensite kavis.conf
+# 4. Test and reload:
+#      sudo apache2ctl configtest && sudo systemctl reload apache2
+# 5. TLS (if needed):
+#      sudo certbot --apache -d kavispartners.com -d www.kavispartners.com
+
+<VirtualHost *:80>
+    ServerName kavispartners.com
+    ServerAlias www.kavispartners.com
+
+    # Optional: force HTTPS after certbot has issued certificates
+    # RewriteEngine On
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    ProxyPreserveHost On
+    ProxyRequests Off
+    RequestHeader set X-Forwarded-Proto "http"
+    RequestHeader set X-Forwarded-Port "80"
+
+    # Allow large media uploads (admin CMS)
+    LimitRequestBody 57671680
+
+    ProxyPass / http://127.0.0.1:4174/
+    ProxyPassReverse / http://127.0.0.1:4174/
+
+    ErrorLog ${APACHE_LOG_DIR}/kavis-error.log
+    CustomLog ${APACHE_LOG_DIR}/kavis-access.log combined
+</VirtualHost>
+
+# Optional HTTPS vhost (certbot often creates/manages this for you).
+# <IfModule mod_ssl.c>
+# <VirtualHost *:443>
+#     ServerName kavispartners.com
+#     ServerAlias www.kavispartners.com
+#
+#     SSLEngine on
+#     # SSLCertificateFile /etc/letsencrypt/live/kavispartners.com/fullchain.pem
+#     # SSLCertificateKeyFile /etc/letsencrypt/live/kavispartners.com/privkey.pem
+#
+#     ProxyPreserveHost On
+#     ProxyRequests Off
+#     RequestHeader set X-Forwarded-Proto "https"
+#     RequestHeader set X-Forwarded-Port "443"
+#
+#     LimitRequestBody 57671680
+#
+#     ProxyPass / http://127.0.0.1:4174/
+#     ProxyPassReverse / http://127.0.0.1:4174/
+#
+#     ErrorLog ${APACHE_LOG_DIR}/kavis-ssl-error.log
+#     CustomLog ${APACHE_LOG_DIR}/kavis-ssl-access.log combined
+# </VirtualHost>
+# </IfModule>

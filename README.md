@@ -71,4 +71,40 @@ Never commit `.env`.
 
 ## Production notes
 
-Production needs a Node process that runs `server.js` (or `pnpm start` after `pnpm run build`) plus a reachable MySQL instance. Configure the `MYSQL_*` and `ADMIN_*` environment variables on the host. Uploaded media are stored under `uploads/` and served at `/uploads/...`.
+Production runs:
+- **MySQL** via `docker compose up -d`
+- **Node API + static site** via **PM2** (`ecosystem.config.cjs`, app name `kavis`)
+- **Apache** reverse-proxying your domain to `127.0.0.1:4174`
+
+On the server (first setup):
+
+```bash
+# Install Node 22, pnpm, PM2, Docker
+sudo npm i -g pm2
+# or: curl -fsSL https://get.pnpm.io/install.sh | sh -
+
+cd /var/www/kavis
+cp .env.example .env   # edit MYSQL_* / ADMIN_* for production
+# Ensure API_PORT=4174 (or match your Apache ProxyPass port)
+
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run db:init
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 startup   # follow the printed systemd command once
+```
+
+Point an existing domain at this app by disabling the old Apache site and enabling the example in [`deploy/apache-kavis.conf.example`](deploy/apache-kavis.conf.example):
+
+```bash
+sudo a2enmod proxy proxy_http headers rewrite ssl
+sudo a2dissite OLD_SITE.conf
+sudo cp /var/www/kavis/deploy/apache-kavis.conf.example /etc/apache2/sites-available/kavis.conf
+# edit ServerName / ServerAlias to your domain
+sudo a2ensite kavis.conf
+sudo apache2ctl configtest && sudo systemctl reload apache2
+sudo certbot --apache -d yourdomain.com -d www.yourdomain.com
+```
+
+Configure the `MYSQL_*` and `ADMIN_*` environment variables on the host. Uploaded media are stored under `uploads/` and served at `/uploads/...`. GitHub Actions deploy reloads PM2 after each push to `main`.

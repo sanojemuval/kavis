@@ -1,6 +1,5 @@
 -- KAVIS Partners MySQL schema
-CREATE DATABASE IF NOT EXISTS kavis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE kavis;
+-- Connect to the target database first (MYSQL_DATABASE). Docker Compose creates it.
 
 CREATE TABLE IF NOT EXISTS site_settings (
   id VARCHAR(32) NOT NULL PRIMARY KEY,

@@ -77,8 +77,10 @@ jobs:
             docker compose version >/dev/null
             command -v node >/dev/null
             command -v pnpm >/dev/null
+            command -v pm2 >/dev/null
             node -v
             pnpm -v
+            pm2 -v
           "
 
       - name: Sync app to server
@@ -94,7 +96,7 @@ jobs:
             --exclude='.data' \
             ./ "prod:$DEPLOY_PATH/"
 
-      - name: Start MySQL and restart Kavis API
+      - name: Start MySQL and restart Kavis with PM2
         run: |
           ssh prod "
             set -e
@@ -106,31 +108,22 @@ jobs:
               exit 1
             fi
 
-            # MySQL only (compose file in this repo). App process is Node, not a container.
+            # MySQL via Docker Compose; Node app via PM2.
             docker compose up -d
             docker compose ps
 
             pnpm install --frozen-lockfile --prod
-
-            # Apply schema when tables are missing; safe to re-run.
             pnpm run db:init
-
             mkdir -p uploads logs
 
-            if systemctl cat kavis >/dev/null 2>&1; then
-              sudo systemctl restart kavis
-              sudo systemctl --no-pager --full status kavis || true
+            # Reload if already registered; otherwise start fresh.
+            if pm2 describe kavis >/dev/null 2>&1; then
+              pm2 reload ecosystem.config.cjs --update-env
             else
-              # Fallback when no systemd unit is installed yet.
-              if [ -f logs/kavis.pid ] && kill -0 \"\$(cat logs/kavis.pid)\" 2>/dev/null; then
-                kill \"\$(cat logs/kavis.pid)\" || true
-                sleep 1
-              fi
-              nohup pnpm start >> logs/app.log 2>&1 &
-              echo \$! > logs/kavis.pid
-              sleep 2
-              kill -0 \"\$(cat logs/kavis.pid)\"
+              pm2 start ecosystem.config.cjs
             fi
+            pm2 save
+            pm2 status kavis
 
             echo 'Deploy complete'
           "

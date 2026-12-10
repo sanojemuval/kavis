@@ -12,6 +12,27 @@ permissions:
 jobs:
   build-and-audit:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: kavis
+          MYSQL_USER: kavis
+          MYSQL_PASSWORD: kavis
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: kavis
+      MYSQL_PASSWORD: kavis
+      MYSQL_DATABASE: kavis
     steps:
       - uses: actions/checkout@v4
       - name: Install pnpm
@@ -22,6 +43,8 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Initialize MySQL schema
+        run: pnpm run db:init
       - name: Check backend syntax
         run: pnpm run check
       - name: Run security regression tests
