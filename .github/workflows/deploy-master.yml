@@ -147,20 +147,33 @@ jobs:
             . ./.env
             set +a
 
-            # Optional Docker MySQL (port 13306). Skip when using an existing server database.
-            if [ \"\${USE_DOCKER_MYSQL:-0}\" = \"1\" ]; then
-              echo 'Starting Docker MySQL (USE_DOCKER_MYSQL=1)...'
+            # Docker MySQL is ON by default (port 13306). Set USE_DOCKER_MYSQL=0 to use system MySQL.
+            if [ \"\${USE_DOCKER_MYSQL:-1}\" != \"0\" ]; then
+              echo 'Starting Docker MySQL...'
+              # Clean up a previous container that failed to bind an old port.
+              docker rm -f kavis-mysql >/dev/null 2>&1 || true
               docker compose up -d
-              for i in \$(seq 1 30); do
+              healthy=0
+              for i in \$(seq 1 40); do
                 if docker compose exec -T mysql mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; then
                   echo 'Docker MySQL is healthy'
+                  healthy=1
                   break
                 fi
                 sleep 2
               done
               docker compose ps
+              if [ \"\$healthy\" != \"1\" ]; then
+                echo 'ERROR: Docker MySQL did not become healthy.'
+                docker compose logs mysql | tail -100
+                exit 1
+              fi
+              # Keep .env aligned with compose defaults when using Docker MySQL.
+              if [ -z \"\${MYSQL_PORT:-}\" ] || [ \"\${MYSQL_PORT}\" = \"3306\" ] || [ \"\${MYSQL_PORT}\" = \"3307\" ]; then
+                echo 'NOTE: For Docker MySQL, set MYSQL_PORT=13306 in /var/www/kavis/.env'
+              fi
             else
-              echo 'Skipping docker compose MySQL (USE_DOCKER_MYSQL is not 1). Using MYSQL_* from .env.'
+              echo 'Skipping docker compose MySQL (USE_DOCKER_MYSQL=0). Using MYSQL_* from .env.'
             fi
 
             pnpm install --frozen-lockfile --prod
