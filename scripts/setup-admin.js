@@ -38,6 +38,7 @@ const envLines = {
   MYSQL_USER: mysqlConfig.user,
   MYSQL_PASSWORD: mysqlConfig.password,
   MYSQL_DATABASE: mysqlConfig.database,
+  USE_DOCKER_MYSQL: process.env.USE_DOCKER_MYSQL || '1',
   API_PORT: process.env.API_PORT || '4174',
   NODE_ENV: process.env.NODE_ENV || 'development',
   ADMIN_USERNAME: username,
