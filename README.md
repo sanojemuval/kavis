@@ -55,7 +55,7 @@ ADMIN_USERNAME=...
 ADMIN_PASSWORD_HASH=...
 ```
 
-Docker Compose publishes MySQL on host port **3307** so it does not conflict with a local MariaDB/MySQL already bound to 3306.
+Docker Compose publishes MySQL on host port **13306** (`127.0.0.1:13306`) so it does not conflict with system MySQL/MariaDB on 3306/3307. Set `USE_DOCKER_MYSQL=1` in `.env` to start it during deploy; otherwise point `MYSQL_*` at your existing database.
 
 Never commit `.env`.
 

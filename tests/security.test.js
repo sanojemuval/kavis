@@ -51,7 +51,7 @@ async function ensureMysql() {
     const mysql = await import('mysql2/promise');
     const connection = await mysql.createConnection({
       host: process.env.MYSQL_HOST || '127.0.0.1',
-      port: Number(process.env.MYSQL_PORT || 3307),
+      port: Number(process.env.MYSQL_PORT || 13306),
       user: process.env.MYSQL_USER || 'kavis',
       password: process.env.MYSQL_PASSWORD || 'kavis',
       database: process.env.MYSQL_DATABASE || 'kavis',

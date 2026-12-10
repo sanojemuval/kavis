@@ -18,7 +18,7 @@ loadEnv(path.join(projectRoot, '.env'));
 loadEnv(path.join(projectRoot, '.env.local'));
 
 const host = process.env.MYSQL_HOST || '127.0.0.1';
-const port = Number(process.env.MYSQL_PORT || 3307);
+const port = Number(process.env.MYSQL_PORT || 13306);
 const user = process.env.MYSQL_USER || 'kavis';
 const password = process.env.MYSQL_PASSWORD || 'kavis';
 const database = process.env.MYSQL_DATABASE || 'kavis';

@@ -4,7 +4,8 @@ services:
     container_name: kavis-mysql
     restart: unless-stopped
     ports:
-      - "3307:3306"
+      # Bound to localhost on 13306 to avoid clashing with system MySQL/MariaDB on 3306/3307.
+      - "127.0.0.1:13306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: kavis

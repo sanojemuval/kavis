@@ -143,9 +143,25 @@ jobs:
               exit 1
             fi
 
-            # MySQL via Docker Compose; Node app via PM2.
-            docker compose up -d
-            docker compose ps
+            set -a
+            . ./.env
+            set +a
+
+            # Optional Docker MySQL (port 13306). Skip when using an existing server database.
+            if [ \"\${USE_DOCKER_MYSQL:-0}\" = \"1\" ]; then
+              echo 'Starting Docker MySQL (USE_DOCKER_MYSQL=1)...'
+              docker compose up -d
+              for i in \$(seq 1 30); do
+                if docker compose exec -T mysql mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; then
+                  echo 'Docker MySQL is healthy'
+                  break
+                fi
+                sleep 2
+              done
+              docker compose ps
+            else
+              echo 'Skipping docker compose MySQL (USE_DOCKER_MYSQL is not 1). Using MYSQL_* from .env.'
+            fi
 
             pnpm install --frozen-lockfile --prod
             pnpm run db:init
