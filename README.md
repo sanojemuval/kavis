@@ -46,7 +46,7 @@ Copy `.env.example` to `.env` if you need to override MySQL host/credentials. `s
 
 ```
 MYSQL_HOST=127.0.0.1
-MYSQL_PORT=3307
+MYSQL_PORT=13306
 MYSQL_USER=kavis
 MYSQL_PASSWORD=kavis
 MYSQL_DATABASE=kavis

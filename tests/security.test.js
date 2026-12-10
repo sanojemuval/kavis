@@ -93,7 +93,7 @@ before(async () => {
     ADMIN_USERNAME: 'admin',
     ADMIN_INITIAL_PASSWORD: '',
     MYSQL_HOST: process.env.MYSQL_HOST || '127.0.0.1',
-    MYSQL_PORT: process.env.MYSQL_PORT || '3307',
+    MYSQL_PORT: process.env.MYSQL_PORT || '13306',
     MYSQL_USER: process.env.MYSQL_USER || 'kavis',
     MYSQL_PASSWORD: process.env.MYSQL_PASSWORD || 'kavis',
     MYSQL_DATABASE: process.env.MYSQL_DATABASE || 'kavis'
