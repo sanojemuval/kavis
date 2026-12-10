@@ -75,9 +75,39 @@ jobs:
             test -w '$DEPLOY_PATH'
             command -v docker >/dev/null
             docker compose version >/dev/null
-            command -v node >/dev/null
-            command -v pnpm >/dev/null
-            command -v pm2 >/dev/null
+
+            # Prefer Node 22+ from common install locations (nvm/fnm/nodesource).
+            export NVM_DIR=\"\$HOME/.nvm\"
+            [ -s \"\$NVM_DIR/nvm.sh\" ] && . \"\$NVM_DIR/nvm.sh\"
+            [ -s \"\$HOME/.local/share/fnm/fnm\" ] && eval \"\$(\$HOME/.local/share/fnm/fnm env)\"
+            export PATH=\"/usr/local/bin:\$HOME/.local/share/pnpm:\$PATH\"
+
+            if ! command -v node >/dev/null; then
+              echo 'ERROR: Node.js is not installed on the server.'
+              echo 'Install Node.js 22 LTS, then: npm i -g pnpm pm2'
+              exit 1
+            fi
+
+            NODE_MAJOR=\$(node -p \"process.versions.node.split('.')[0]\")
+            if [ \"\$NODE_MAJOR\" -lt 20 ]; then
+              echo \"ERROR: Server Node.js is \$(node -v); Kavis requires Node.js 22 LTS.\"
+              echo 'Install/upgrade with NodeSource or nvm, then reinstall pnpm and pm2 under that Node.'
+              echo 'Example:'
+              echo '  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -'
+              echo '  sudo apt-get install -y nodejs'
+              echo '  sudo npm i -g pnpm pm2'
+              exit 1
+            fi
+
+            if ! command -v pnpm >/dev/null; then
+              echo 'ERROR: pnpm is missing. Install with: sudo npm i -g pnpm'
+              exit 1
+            fi
+            if ! command -v pm2 >/dev/null; then
+              echo 'ERROR: pm2 is missing. Install with: sudo npm i -g pm2'
+              exit 1
+            fi
+
             node -v
             pnpm -v
             pm2 -v
@@ -100,6 +130,11 @@ jobs:
         run: |
           ssh prod "
             set -e
+            export NVM_DIR=\"\$HOME/.nvm\"
+            [ -s \"\$NVM_DIR/nvm.sh\" ] && . \"\$NVM_DIR/nvm.sh\"
+            [ -s \"\$HOME/.local/share/fnm/fnm\" ] && eval \"\$(\$HOME/.local/share/fnm/fnm env)\"
+            export PATH=\"/usr/local/bin:\$HOME/.local/share/pnpm:\$PATH\"
+
             cd '$DEPLOY_PATH'
 
             if [ ! -f .env ]; then

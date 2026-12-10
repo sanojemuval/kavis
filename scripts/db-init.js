@@ -31,6 +31,7 @@ const connection = await mysql.createConnection({
   port,
   user,
   password,
+  database,
   multipleStatements: true,
   allowPublicKeyRetrieval: true
 });
